@@ -1,0 +1,2744 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>多語言像素冒險小鎮 — 16-Bit Language RPG</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --wood-dark: #3b2314;
+      --wood-mid: #5c3821;
+      --wood-light: #855434;
+      --stone-dark: #2c353d;
+      --stone-mid: #4a5763;
+      --stone-light: #7c8d9c;
+      --parchment: #f8f1dc;
+      --parchment-dark: #e2d3aa;
+      --gold: #ffd700;
+      --grass-base: #62b04d;
+      --grass-light: #78c961;
+      --grass-dark: #4c913a;
+      --path-dirt: #d9a76c;
+      --path-border: #9e6f3b;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'DotGothic16', 'Courier New', monospace;
+      background-color: #1c1613;
+      color: #2c1e16;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      image-rendering: pixelated;
+    }
+
+    .font-pixel-en {
+      font-family: 'Press Start 2P', 'DotGothic16', monospace;
+    }
+
+    .pixelated {
+      image-rendering: -moz-crisp-edges;
+      image-rendering: -webkit-crisp-edges;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* 16-Bit Pixel Frames */
+    .pixel-box-wood {
+      background-color: var(--wood-mid);
+      color: #fff8e7;
+      border: 4px solid #1a0f08;
+      box-shadow:
+        inset 0 0 0 4px var(--wood-light),
+        inset 0 0 0 6px var(--wood-dark),
+        0 6px 0 rgba(0, 0, 0, 0.45);
+    }
+
+    .pixel-box-parchment {
+      background-color: var(--parchment);
+      color: #2b1d12;
+      border: 4px solid #2b1d12;
+      box-shadow:
+        inset 0 0 0 4px #fffdf5,
+        inset 0 0 0 8px var(--parchment-dark),
+        0 6px 0 rgba(0, 0, 0, 0.35);
+    }
+
+    .pixel-box-stone {
+      background-color: var(--stone-mid);
+      color: #f0f4f8;
+      border: 4px solid #151a1e;
+      box-shadow:
+        inset 0 0 0 4px var(--stone-light),
+        inset 0 0 0 6px var(--stone-dark),
+        0 6px 0 rgba(0, 0, 0, 0.45);
+    }
+
+    .pixel-dialog-box {
+      background: linear-gradient(180deg, #1b2845 0%, #121a2e 100%);
+      color: #ffffff;
+      border: 4px solid #ffffff;
+      box-shadow:
+        0 0 0 4px #0a0e17,
+        inset 0 0 0 4px #3c548a,
+        0 8px 16px rgba(0,0,0,0.6);
+    }
+
+    /* Rarity Badges matching Page 14 */
+    .rarity-rare {
+      background: linear-gradient(180deg, #4ea8de 0%, #1d63b8 100%);
+      color: #ffffff;
+      border: 3px solid #0b2545;
+      box-shadow: inset 0 2px 0 #90e0ef, 0 3px 0 #0b2545;
+      text-shadow: 1px 1px 0 #0b2545;
+    }
+    .rarity-super {
+      background: linear-gradient(180deg, #b5179e 0%, #7209b7 100%);
+      color: #ffffff;
+      border: 3px solid #240046;
+      box-shadow: inset 0 2px 0 #f72585, 0 3px 0 #240046;
+      text-shadow: 1px 1px 0 #240046;
+    }
+    .rarity-legend {
+      background: linear-gradient(180deg, #ffd166 0%, #f77f00 100%);
+      color: #3b1700;
+      border: 3px solid #4a1c00;
+      box-shadow: inset 0 2px 0 #fff3b0, 0 3px 0 #4a1c00;
+      text-shadow: 0 1px 0 #fff3b0;
+    }
+    .rarity-secret {
+      background: linear-gradient(135deg, #ff595e, #ffca3a, #8ac926, #1982c4, #6a4c93);
+      color: #ffffff;
+      border: 3px solid #111111;
+      box-shadow: inset 0 2px 0 #ffffff, 0 3px 0 #111111;
+      text-shadow: 1px 1px 0 #000000;
+    }
+
+    /* Pixel Buttons */
+    .pixel-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 13px;
+      font-family: 'DotGothic16', monospace;
+      font-weight: bold;
+      border: 3px solid #1a0f08;
+      background-color: #e6a132;
+      color: #2b1605;
+      box-shadow:
+        inset -3px -3px 0px #b57314,
+        inset 3px 3px 0px #ffd275,
+        0 4px 0 #1a0f08;
+      cursor: pointer;
+      transition: transform 0.06s;
+    }
+    .pixel-btn:hover { background-color: #f2b144; filter: brightness(1.04); }
+    .pixel-btn:active {
+      transform: translateY(3px);
+      box-shadow: inset -2px -2px 0px #b57314, inset 2px 2px 0px #ffd275, 0 1px 0 #1a0f08;
+    }
+    .pixel-btn-green {
+      background-color: #5bb849;
+      color: #0e2908;
+      box-shadow: inset -3px -3px 0px #388529, inset 3px 3px 0px #8ce37b, 0 4px 0 #1a0f08;
+    }
+    .pixel-btn-blue {
+      background-color: #4895ef;
+      color: #071d38;
+      box-shadow: inset -3px -3px 0px #2769b8, inset 3px 3px 0px #85bfff, 0 4px 0 #1a0f08;
+    }
+    .pixel-btn-red {
+      background-color: #e64848;
+      color: #fff5f5;
+      box-shadow: inset -3px -3px 0px #a62626, inset 3px 3px 0px #ff8585, 0 4px 0 #1a0f08;
+    }
+    .pixel-btn-purple {
+      background-color: #9d4edd;
+      color: #ffffff;
+      box-shadow: inset -3px -3px 0px #5a189a, inset 3px 3px 0px #e0aaff, 0 4px 0 #1a0f08;
+    }
+
+    /* Town Map Scenery */
+    .town-map-bg {
+      background-color: var(--grass-base);
+      background-image:
+        radial-gradient(var(--grass-light) 15%, transparent 16%),
+        radial-gradient(var(--grass-dark) 15%, transparent 16%);
+      background-size: 32px 32px;
+      background-position: 0 0, 16px 16px;
+    }
+
+    .cobble-path {
+      background-color: var(--path-dirt);
+      background-image:
+        linear-gradient(90deg, rgba(158,111,59,0.4) 2px, transparent 2px),
+        linear-gradient(rgba(158,111,59,0.4) 2px, transparent 2px);
+      background-size: 16px 16px;
+      border: 3px solid var(--path-border);
+    }
+
+    @keyframes idle-bob {
+      0%, 100% { transform: translateY(0px) scaleY(1); }
+      50% { transform: translateY(-4px) scaleY(1.03); }
+    }
+    .animate-idle { animation: idle-bob 1.1s steps(2, end) infinite; }
+
+    @keyframes walk-hop {
+      0%, 100% { transform: translateY(0px) rotate(-4deg); }
+      50% { transform: translateY(-10px) rotate(4deg); }
+    }
+    .animate-walk { animation: walk-hop 0.24s steps(2, end) infinite; }
+
+    @keyframes attack-lunge {
+      0% { transform: translateX(0) scale(1); }
+      40% { transform: translateX(36px) scale(1.15); }
+      100% { transform: translateX(0) scale(1); }
+    }
+    .animate-lunge { animation: attack-lunge 0.35s steps(3, end); }
+
+    @keyframes boss-hit {
+      0%, 100% { transform: translateX(0); filter: brightness(1); }
+      25% { transform: translateX(12px); filter: brightness(2.5) sepia(1) hue-rotate(-50deg); }
+      75% { transform: translateX(-10px); filter: brightness(2); }
+    }
+    .animate-hit { animation: boss-hit 0.35s steps(2, end); }
+
+    @keyframes projectile-fly {
+      0% { transform: translate(0, 0) rotate(0deg) scale(0.8); opacity: 1; }
+      100% { transform: translate(180px, -20px) rotate(540deg) scale(1.3); opacity: 0; }
+    }
+    .animate-proj-right { animation: projectile-fly 0.45s linear forwards; }
+
+    @keyframes projectile-fly-left {
+      0% { transform: translate(0, 0) rotate(0deg) scale(0.8); opacity: 1; }
+      100% { transform: translate(-180px, 10px) rotate(-540deg) scale(1.3); opacity: 0; }
+    }
+    .animate-proj-left { animation: projectile-fly-left 0.45s linear forwards; }
+
+    @keyframes cloud-drift {
+      0% { transform: translateX(-120px); }
+      100% { transform: translateX(110vw); }
+    }
+    .animate-cloud-slow { animation: cloud-drift 48s linear infinite; }
+
+    .town-building {
+      transition: transform 0.14s steps(2, end), filter 0.14s;
+      cursor: pointer;
+    }
+    .town-building:hover {
+      transform: translateY(-4px) scale(1.04);
+      filter: drop-shadow(0 6px 0 rgba(255, 230, 100, 0.8));
+    }
+
+    ::-webkit-scrollbar { width: 9px; height: 9px; }
+    ::-webkit-scrollbar-track { background: #2b1a10; }
+    ::-webkit-scrollbar-thumb { background: #855434; border: 2px solid #1a0f08; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-[#1b1512]">
+
+  <!-- ================= ENTRANCE / START SELECTION MODAL ================= -->
+  <div id="entrance-modal" class="fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-3 overflow-y-auto">
+    <div class="pixel-box-parchment w-full max-w-3xl p-5 md:p-7 rounded-lg space-y-5 my-auto">
+      <div class="text-center border-b-4 border-[#855434] pb-3">
+        <div class="inline-block bg-amber-400 text-[#1a0f08] border-2 border-[#1a0f08] px-3 py-0.5 text-xs font-bold mb-2">
+          16-BIT RETRO LANGUAGE RPG
+        </div>
+        <h1 class="text-2xl md:text-3xl font-bold text-[#3b2314] tracking-wider">🏰 語言星露小鎮：冒險啟程</h1>
+        <p class="text-xs md:text-sm text-[#6e472b] mt-1">請先選擇你的學習導向、挑戰語言與初始主角夥伴！</p>
+      </div>
+
+      <!-- Step 1: Learning Focus -->
+      <div class="space-y-2">
+        <label class="block text-sm font-bold text-[#3b2314]">1️⃣ 選擇學習導向：</label>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button onclick="selectEntranceGoal('travel')" id="ent-goal-travel" class="ent-goal-btn pixel-btn pixel-btn-green py-3 text-base ring-4 ring-[#1a0f08]">
+            ✈️ 日常旅遊 (實用對話・生存單字)
+          </button>
+          <button onclick="selectEntranceGoal('exam')" id="ent-goal-exam" class="ent-goal-btn pixel-btn py-3 text-base">
+            🎓 學業／檢定 (進階詞彙・文法語意)
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2: Language Selection (All 8 Languages Complete!) -->
+      <div class="space-y-2">
+        <label class="block text-sm font-bold text-[#3b2314]">2️⃣ 選擇學習語言（八大語系題庫已全數補滿！）：</label>
+        <div id="entrance-lang-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Step 3: Protagonist Selection -->
+      <div class="space-y-2">
+        <label class="block text-sm font-bold text-[#3b2314]">3️⃣ 選擇你的冒險主角：</label>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <button onclick="selectEntranceChar('human', 'boy')" id="ent-char-boy" class="ent-char-btn bg-[#fffdf5] border-4 border-amber-600 p-2 rounded flex flex-col items-center cursor-pointer">
+            <canvas id="preview-ent-boy" width="48" height="48" class="w-12 h-12 pixelated"></canvas>
+            <span class="text-xs font-bold mt-1">👦 小男孩 (丟字典)</span>
+          </button>
+          <button onclick="selectEntranceChar('human', 'girl')" id="ent-char-girl" class="ent-char-btn bg-[#fffdf5] border-4 border-[#855434] p-2 rounded flex flex-col items-center cursor-pointer">
+            <canvas id="preview-ent-girl" width="48" height="48" class="w-12 h-12 pixelated"></canvas>
+            <span class="text-xs font-bold mt-1">👧 小女孩 (丟字典)</span>
+          </button>
+          <button onclick="selectEntranceChar('shiba', 'brown')" id="ent-char-shiba" class="ent-char-btn bg-[#fffdf5] border-4 border-[#855434] p-2 rounded flex flex-col items-center cursor-pointer">
+            <canvas id="preview-ent-shiba" width="48" height="48" class="w-12 h-12 pixelated"></canvas>
+            <span class="text-xs font-bold mt-1">🐕 柴犬 (搞破壞大叫)</span>
+          </button>
+          <button onclick="selectEntranceChar('cat', 'brown')" id="ent-char-cat" class="ent-char-btn bg-[#fffdf5] border-4 border-[#855434] p-2 rounded flex flex-col items-center cursor-pointer">
+            <canvas id="preview-ent-cat" width="48" height="48" class="w-12 h-12 pixelated"></canvas>
+            <span class="text-xs font-bold mt-1">🐈 貓咪 (貓爪連擊)</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="pt-2 text-center">
+        <button onclick="confirmEntrance()" class="pixel-btn pixel-btn-red text-base md:text-lg px-8 py-3 w-full sm:w-auto">
+          🚪 推開大門進入語言小鎮！
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TOP 16-BIT RPG HUD ================= -->
+  <header class="sticky top-0 z-40 pixel-box-wood px-3 py-2 md:px-5">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      
+      <!-- Left: Hero Portrait, Cosmetics, Language & Focus -->
+      <div class="flex items-center gap-3">
+        <div onclick="openModal('modal-character')" title="點擊更換角色與毛色／服裝" class="relative w-13 h-13 md:w-14 md:h-14 bg-[#26170d] border-4 border-[#140b05] rounded flex items-center justify-center cursor-pointer hover:border-amber-400">
+          <canvas id="hud-avatar-canvas" width="48" height="48" class="w-11 h-11 pixelated animate-idle"></canvas>
+          <span class="absolute bottom-0 right-0 bg-amber-400 text-[#1a0f08] text-[10px] font-bold px-1 leading-tight">LV.<span id="hud-level">1</span></span>
+        </div>
+
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="hud-char-name" class="text-sm md:text-base font-bold text-amber-300">小男孩・字典見習生</span>
+            <button onclick="openModal('modal-character')" class="text-[11px] bg-[#3b2314] hover:bg-[#5c3821] border border-amber-400 text-amber-200 px-1.5 py-0.5 rounded cursor-pointer">
+              🎭 換角/配色
+            </button>
+          </div>
+          <div class="flex items-center gap-1.5 mt-1 flex-wrap text-xs">
+            <span id="hud-lang-badge" class="bg-sky-700 border border-sky-300 text-white px-2 py-0.5 rounded font-bold">🇺🇸 英文</span>
+            <span id="hud-goal-badge" class="bg-emerald-700 border border-emerald-300 text-white px-2 py-0.5 rounded font-bold">✈️ 日常旅遊</span>
+            <span id="hud-equip-badge" class="hidden bg-amber-600 border border-yellow-200 text-white px-2 py-0.5 rounded font-bold">👓 眼鏡狗狗帽</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center: Gold Coins & Login Streak -->
+      <div class="flex items-center gap-3 bg-[#26170d] border-2 border-[#855434] px-3 py-1.5 rounded">
+        <div class="flex items-center gap-1.5" title="冒險金幣">
+          <span class="text-lg">🪙</span>
+          <span id="hud-coins" class="font-pixel-en text-sm md:text-base text-yellow-300">120</span>
+        </div>
+        <div class="h-5 w-[2px] bg-[#5c3821]"></div>
+        <div class="text-xs text-amber-200 font-bold">
+          📅 登入: <span id="hud-login-days" class="text-emerald-300">1</span>天
+        </div>
+      </div>
+
+      <!-- Right: Corner Settings (Gear), Volume (Speaker), Creator Card & Back -->
+      <div class="flex items-center gap-1.5 md:gap-2">
+        <button id="btn-back-hub" onclick="switchView('hub')" class="pixel-btn pixel-btn-green text-xs hidden">
+          🏠 回主畫面
+        </button>
+        <button onclick="openModal('modal-creator')" class="pixel-btn text-xs" title="查看作者名片">
+          🐶 作者名片
+        </button>
+        <button onclick="toggleSound()" id="hud-speaker-btn" class="pixel-btn pixel-btn-blue p-1.5" title="切換 8-Bit 音效與背景音樂">
+          <canvas id="icon-speaker-canvas" width="24" height="24" class="w-5 h-5 pixelated"></canvas>
+        </button>
+        <button onclick="openModal('modal-settings')" class="pixel-btn p-1.5" title="系統設定（音量／導向／語言／登入成就）">
+          <canvas id="icon-gear-canvas" width="24" height="24" class="w-5 h-5 pixelated"></canvas>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= MAIN VIEWPORT CONTAINER ================= -->
+  <main class="flex-1 flex flex-col max-w-7xl w-full mx-auto p-2 md:p-4 gap-3">
+
+    <!-- ==================== VIEW 1: TOWN HUB (主畫面) ==================== -->
+    <section id="view-hub" class="relative w-full rounded-lg overflow-hidden border-4 border-[#1a0f08] shadow-2xl flex flex-col justify-between min-h-[560px]">
+      
+      <!-- Sky Horizon Strip -->
+      <div class="relative h-24 bg-gradient-to-b from-[#4da6ff] via-[#80c1ff] to-[#bfe0ff] border-b-4 border-[#3a752c] overflow-hidden">
+        <div class="absolute top-3 right-8 w-11 h-11 bg-yellow-300 border-4 border-amber-400 shadow-[0_0_20px_#fde047]"></div>
+        <div class="absolute top-4 left-0 animate-cloud-slow opacity-90">
+          <svg width="84" height="32" viewBox="0 0 21 8" class="pixelated">
+            <path d="M6 1h7v1h3v2h4v3H1V4h3V2h2V1z" fill="#ffffff"/>
+          </svg>
+        </div>
+        <div class="absolute top-2 left-3 pixel-box-wood px-3 py-1 text-xs md:text-sm font-bold text-amber-200 flex items-center gap-2">
+          <span>🌲 語言星露小鎮主畫面</span>
+          <span id="hub-status-pill" class="bg-emerald-600 text-white px-2 py-0.5 rounded text-[11px]">狀態：元氣滿滿</span>
+        </div>
+      </div>
+
+      <!-- Town Plaza Map -->
+      <div class="relative flex-1 town-map-bg p-3 md:p-6 overflow-hidden">
+        
+        <!-- Cobblestone Crossroad Paths -->
+        <div class="absolute inset-x-6 top-1/2 -translate-y-1/2 h-14 cobble-path rounded opacity-90 pointer-events-none"></div>
+        <div class="absolute inset-y-6 left-1/2 -translate-x-1/2 w-16 cobble-path rounded opacity-90 pointer-events-none"></div>
+
+        <!-- Primary Row: Left = 健身房 (第一關格鬥), Center = 家 (進農場/家具待更新), Right = 機場 (第三關跑酷) -->
+        <div class="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-4 max-w-5xl mx-auto items-center mb-5">
+          
+          <!-- LEFT: 健身房 (第一關：格鬥答題) -->
+          <div onclick="walkAndEnter('gym', 18, 34)" class="town-building pixel-box-parchment p-3 rounded-lg flex flex-col items-center text-center relative">
+            <span class="absolute -top-2.5 -left-2 bg-red-600 text-white text-[11px] font-bold px-2 py-0.5 border-2 border-[#1a0f08] rounded">
+              ⚔️ 第一關：格鬥答題
+            </span>
+            <canvas id="hub-icon-gym" width="64" height="64" class="w-16 h-16 md:w-20 md:h-20 pixelated mb-1"></canvas>
+            <h3 class="font-bold text-base md:text-lg text-red-900">🏋️ 健身房 (Gym)</h3>
+            <p class="text-xs text-[#6e472b]">挑戰各語系 12 大專屬 Boss！</p>
+          </div>
+
+          <!-- CENTER: 家 (可進農場，家具待更新) -->
+          <div onclick="walkAndEnter('home', 50, 32)" class="town-building pixel-box-parchment p-3.5 rounded-lg flex flex-col items-center text-center relative border-amber-600">
+            <span class="absolute -top-2.5 right-2 bg-emerald-600 text-white text-[11px] font-bold px-2 py-0.5 border-2 border-[#1a0f08] rounded">
+              🌾 農場・動物蛋抽獎
+            </span>
+            <div class="flex items-center gap-2 mb-1">
+              <canvas id="hub-icon-house" width="64" height="64" class="w-16 h-16 md:w-20 md:h-20 pixelated"></canvas>
+              <canvas id="hub-icon-barn" width="64" height="64" class="w-14 h-14 md:w-16 md:h-16 pixelated"></canvas>
+            </div>
+            <h3 class="font-bold text-base md:text-lg text-[#3b2314]">🏡 我的家 ＆ 農場</h3>
+            <p class="text-xs text-[#6e472b]">進入農場耕作抽寵物（家具待更新）</p>
+          </div>
+
+          <!-- RIGHT: 機場 (第三關：跑酷) -->
+          <div onclick="walkAndEnter('airport', 82, 34)" class="town-building pixel-box-parchment p-3 rounded-lg flex flex-col items-center text-center relative">
+            <span class="absolute -top-2.5 -right-2 bg-sky-600 text-white text-[11px] font-bold px-2 py-0.5 border-2 border-[#1a0f08] rounded">
+              🏃 第三關：跑酷衝刺
+            </span>
+            <canvas id="hub-icon-airport" width="64" height="64" class="w-16 h-16 md:w-20 md:h-20 pixelated mb-1"></canvas>
+            <h3 class="font-bold text-base md:text-lg text-sky-900">🛫 國際機場 (Airport)</h3>
+            <p class="text-xs text-[#6e472b]">閃避行李・單字跑酷取代音樂Combo</p>
+          </div>
+
+        </div>
+
+        <!-- Secondary Row: Nearby Buildings (博物館、圖書館、影印店) -->
+        <div class="relative z-10 grid grid-cols-3 gap-3 max-w-4xl mx-auto items-center">
+          
+          <!-- 博物館 (圖鑑) -->
+          <div onclick="walkAndEnter('museum', 22, 74)" class="town-building pixel-box-parchment p-2.5 rounded-lg flex flex-col items-center text-center">
+            <canvas id="hub-icon-museum" width="48" height="48" class="w-12 h-12 md:w-14 md:h-14 pixelated mb-1"></canvas>
+            <h4 class="font-bold text-xs md:text-sm text-stone-900">🏛️ 博物館</h4>
+            <p class="text-[11px] text-[#6e472b] hidden sm:block">動物／Boss／作物圖鑑</p>
+          </div>
+
+          <!-- 圖書館 (已學單字) -->
+          <div onclick="walkAndEnter('library', 50, 76)" class="town-building pixel-box-parchment p-2.5 rounded-lg flex flex-col items-center text-center">
+            <canvas id="hub-icon-library" width="48" height="48" class="w-12 h-12 md:w-14 md:h-14 pixelated mb-1"></canvas>
+            <h4 class="font-bold text-xs md:text-sm text-indigo-950">📚 圖書館</h4>
+            <p class="text-[11px] text-[#6e472b] hidden sm:block">已學單字複習與發音</p>
+          </div>
+
+          <!-- 影印店 (網站元素參考資料) -->
+          <div onclick="walkAndEnter('copyshop', 78, 74)" class="town-building pixel-box-parchment p-2.5 rounded-lg flex flex-col items-center text-center">
+            <canvas id="hub-icon-copyshop" width="48" height="48" class="w-12 h-12 md:w-14 md:h-14 pixelated mb-1"></canvas>
+            <h4 class="font-bold text-xs md:text-sm text-amber-950">🖨️ 影印店</h4>
+            <p class="text-[11px] text-[#6e472b] hidden sm:block">網站元素與設計參考資料</p>
+          </div>
+
+        </div>
+
+        <!-- Movable Hero Sprite -->
+        <div id="town-hero-actor" style="left: 50%; top: 53%;" class="absolute -translate-x-1/2 -translate-y-1/2 z-20 flex flex-col items-center pointer-events-none transition-all duration-500 ease-linear">
+          <div id="hero-speech-bubble" class="bg-white text-[#1a0f08] border-2 border-[#1a0f08] px-2 py-0.5 rounded text-[11px] font-bold mb-1 shadow whitespace-nowrap">
+            出發學習吧！
+          </div>
+          <canvas id="town-hero-canvas" width="64" height="64" class="w-14 h-14 md:w-16 md:h-16 pixelated animate-idle"></canvas>
+          <div class="w-10 h-2.5 bg-black/35 rounded-full -mt-1"></div>
+        </div>
+      </div>
+
+      <!-- Bottom Classic RPG Dialog Box -->
+      <div class="pixel-dialog-box p-3 md:p-4 m-2 md:m-3 rounded flex items-start gap-3">
+        <div class="w-12 h-12 md:w-14 md:h-14 bg-[#27385e] border-2 border-white rounded flex-shrink-0 flex items-center justify-center overflow-hidden">
+          <canvas id="dialog-portrait-canvas" width="48" height="48" class="w-11 h-11 pixelated"></canvas>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between mb-1">
+            <span id="dialog-speaker" class="text-xs md:text-sm font-bold text-amber-300">【小鎮嚮導】</span>
+            <span class="text-[11px] text-sky-300">點擊建築物前往 ▼</span>
+          </div>
+          <p id="dialog-text" class="text-xs md:text-sm leading-relaxed text-white">
+            歡迎來到語言星露小鎮！左邊「健身房」進行第一關格鬥答題、中央「家」可進入農場種植各國作物與抽動物蛋、右邊「機場」則是第三關跑酷挑戰！
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: HOME & FARM (家與農場・動物蛋抽獎) ==================== -->
+    <section id="view-home" class="hidden pixel-box-parchment p-4 md:p-6 rounded-lg space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b-4 border-[#855434] pb-3">
+        <div class="flex items-center gap-3">
+          <canvas id="home-header-canvas" width="48" height="48" class="w-12 h-12 pixelated"></canvas>
+          <div>
+            <h2 class="text-xl md:text-2xl font-bold text-[#3b2314]">🏡 我的家 ＆ 跨國像素農場</h2>
+            <p class="text-xs text-[#6e472b]">種植八大區域特色作物、抽取「稀有／超稀有／傳說／隱藏006」動物蛋！</p>
+          </div>
+        </div>
+        <button onclick="switchView('hub')" class="pixel-btn pixel-btn-green">🏠 返回主畫面</button>
+      </div>
+
+      <!-- Interior Furniture Status Banner ("家具待更新") -->
+      <div class="bg-[#e8d5b5] border-4 border-[#5c3821] p-3 rounded-lg flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🛋️</span>
+          <div>
+            <span class="font-bold text-sm text-[#3b2314]">小屋室內佈置區</span>
+            <span class="ml-2 bg-amber-500 text-[#1a0f08] text-xs font-bold px-2 py-0.5 rounded border border-[#1a0f08]">🚧 家具系統：待更新</span>
+          </div>
+        </div>
+        <div class="text-xs text-[#6e472b]">目前擁有服飾：<span id="home-wardrobe-list" class="font-bold text-indigo-900">預設冒險服</span></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Farm Plots (2 cols) -->
+        <div class="lg:col-span-2 space-y-3">
+          <div class="bg-[#6ea84f] border-4 border-[#2b4d19] p-4 rounded-lg shadow-inner">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3 text-white">
+              <span class="font-bold text-sm md:text-base drop-shadow">🌱 農田耕作區 (當前語系區域：<span id="farm-region-label" class="underline text-yellow-200">英文區</span>)</span>
+              <span id="farm-mutant-notice" class="hidden bg-purple-700 text-white text-xs px-2 py-0.5 rounded border border-white">🧬 斷續登入觸發：田裡長出畸形作物！</span>
+            </div>
+            <div id="farm-plots-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Regional Seed Selector -->
+          <div class="pixel-box-wood p-3 rounded-lg space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs md:text-sm font-bold text-amber-200">🌾 選擇當前區域種子（切換語言可種不同國家特產！）：</span>
+            </div>
+            <div id="farm-seed-buttons" class="flex flex-wrap gap-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Animal Egg Gacha (1 col) -->
+        <div class="bg-[#e8d5b5] border-4 border-[#5c3821] p-4 rounded-lg flex flex-col justify-between space-y-3">
+          <div>
+            <h3 class="font-bold text-base md:text-lg text-[#3b2314] flex items-center gap-1.5">
+              🥚 農場動物蛋抽獎機
+            </h3>
+            <p class="text-xs text-[#6e472b] mt-1">
+              消耗 <b>50 金幣</b> 孵化一顆神秘動物蛋！包含「稀有」、「超稀有」、「傳說」以及超神秘隱藏版 <b>「006」</b>！
+            </p>
+
+            <!-- Gacha Result Display -->
+            <div id="gacha-result-stage" class="mt-3 bg-[#fffdf5] border-4 border-[#3b2314] rounded-lg p-3 min-h-[165px] flex flex-col items-center justify-center text-center">
+              <div class="text-4xl mb-1">🥚</div>
+              <div class="text-xs text-[#6e472b]">點擊下方按鈕開始孵蛋！</div>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <button onclick="hatchAnimalEgg()" class="pixel-btn pixel-btn-purple w-full py-2.5 text-sm md:text-base">
+              ✨ 孵化動物蛋 (50 金幣)
+            </button>
+            <button onclick="switchView('museum')" class="pixel-btn w-full text-xs">
+              🏛️ 前往博物館查看已收集圖鑑
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: GYM FIGHTING (第一關：健身房格鬥答題) ==================== -->
+    <section id="view-gym" class="hidden pixel-box-stone p-4 md:p-6 rounded-lg space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b-4 border-[#2c353d] pb-3">
+        <div class="flex items-center gap-3">
+          <canvas id="gym-header-canvas" width="48" height="48" class="w-11 h-11 pixelated"></canvas>
+          <div>
+            <h2 class="text-lg md:text-2xl font-bold text-amber-300">🏋️ 第一關：健身房格鬥答題</h2>
+            <p class="text-xs text-slate-300">答對單字使出專屬必殺技（丟字典／貓爪／大叫／咬），擊敗各語系守關 Boss！</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="switchBossForCurrentLang()" class="pixel-btn text-xs">🔄 切換同語系 Boss</button>
+          <button onclick="switchView('hub')" class="pixel-btn pixel-btn-green text-xs">🏠 回主畫面</button>
+        </div>
+      </div>
+
+      <!-- Battle Arena Stage -->
+      <div class="relative bg-gradient-to-b from-[#2b3a4a] to-[#4a392d] border-4 border-[#151a1e] rounded-lg p-4 md:p-6 overflow-hidden">
+        
+        <!-- HP Bars -->
+        <div class="grid grid-cols-2 gap-4 mb-5">
+          <div class="bg-black/60 border-2 border-emerald-400 p-2.5 rounded">
+            <div class="flex justify-between text-xs md:text-sm font-bold text-emerald-300 mb-1">
+              <span id="gym-player-label">小男孩</span>
+              <span>HP: <span id="gym-player-hp">100</span>/100</span>
+            </div>
+            <div class="w-full h-3 bg-slate-800 border border-black">
+              <div id="gym-player-hp-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 100%;"></div>
+            </div>
+          </div>
+
+          <div class="bg-black/60 border-2 border-red-400 p-2.5 rounded">
+            <div class="flex justify-between text-xs md:text-sm font-bold text-red-300 mb-1">
+              <span id="gym-boss-label">你的「堡」</span>
+              <span>HP: <span id="gym-boss-hp">100</span>/100</span>
+            </div>
+            <div class="w-full h-3 bg-slate-800 border border-black">
+              <div id="gym-boss-hp-bar" class="h-full bg-red-500 transition-all duration-300" style="width: 100%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fighters Face-off Stage -->
+        <div class="relative flex items-center justify-around py-3 min-h-[135px]">
+          <!-- Player Fighter -->
+          <div class="flex flex-col items-center z-10">
+            <canvas id="gym-player-canvas" width="80" height="80" class="w-20 h-20 md:w-24 md:h-24 pixelated animate-idle"></canvas>
+            <span id="gym-player-skill-tag" class="mt-1 text-[11px] bg-emerald-900 text-emerald-200 px-2 py-0.5 rounded border border-emerald-400">招式：丟字典</span>
+          </div>
+
+          <!-- Center FX / Projectile Layer -->
+          <div class="flex flex-col items-center justify-center z-20">
+            <div id="gym-projectile-fx" class="text-3xl md:text-4xl h-10 flex items-center justify-center"></div>
+            <div id="gym-battle-banner" class="text-xs md:text-sm font-bold text-amber-300 bg-black/60 px-2.5 py-1 rounded border border-amber-400/50 text-center">
+              準備交鋒！
+            </div>
+          </div>
+
+          <!-- Boss Fighter -->
+          <div class="flex flex-col items-center z-10">
+            <canvas id="gym-boss-canvas" width="80" height="80" class="w-20 h-20 md:w-24 md:h-24 pixelated animate-idle"></canvas>
+            <span id="gym-boss-skill-tag" class="mt-1 text-[11px] bg-red-950 text-red-200 px-2 py-0.5 rounded border border-red-400">招式：丟酸黃瓜飛盤</span>
+          </div>
+        </div>
+
+        <!-- Question Card -->
+        <div class="pixel-box-parchment p-4 rounded-lg mt-4 text-center">
+          <div class="flex items-center justify-center gap-2 text-xs font-bold text-amber-900">
+            <span id="gym-q-meta">🇺🇸 英文 ・ ✈️ 日常旅遊</span>
+            <button onclick="speakCurrentGymWord()" class="bg-sky-600 text-white px-2 py-0.5 rounded hover:bg-sky-500 cursor-pointer">🔊 朗讀發音</button>
+          </div>
+          <div id="gym-question-word" class="text-2xl md:text-3xl font-bold text-[#1a0f08] my-2">
+            Boarding Pass
+          </div>
+          <div id="gym-question-phonetic" class="text-xs text-slate-600 mb-3">/ˈbɔːrdɪŋ pæs/</div>
+
+          <!-- 4 Multiple Choice Options -->
+          <div id="gym-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl mx-auto">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: AIRPORT RUNNER (第三關：機場跑酷) ==================== -->
+    <section id="view-airport" class="hidden pixel-box-stone p-4 md:p-6 rounded-lg space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b-4 border-[#2c353d] pb-3">
+        <div class="flex items-center gap-3">
+          <canvas id="airport-header-canvas" width="48" height="48" class="w-11 h-11 pixelated"></canvas>
+          <div>
+            <h2 class="text-lg md:text-2xl font-bold text-sky-300">🛫 第三關：機場跑酷 (取代音樂 Combo)</h2>
+            <p class="text-xs text-slate-300">左右切換跑道閃避行李箱 🧳，撞擊「目標單字」通過海關並賺取金幣！</p>
+          </div>
+        </div>
+        <button onclick="stopRunnerAndReturn()" class="pixel-btn pixel-btn-green text-xs">🏠 結束跑酷回主畫面</button>
+      </div>
+
+      <!-- Target Word Mission Bar -->
+      <div class="pixel-box-parchment p-3 rounded flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="bg-sky-700 text-white text-xs font-bold px-2 py-1 rounded">登機口通關單字</span>
+          <span class="text-sm md:text-base font-bold">請撞擊「<span id="runner-target-meaning" class="text-red-700 underline text-lg">護照</span>」的正確外語！</span>
+        </div>
+        <div class="flex items-center gap-4 text-sm font-bold">
+          <span>得分: <span id="runner-score" class="text-emerald-700">0</span></span>
+          <span>體力: <span id="runner-lives">❤️❤️❤️</span></span>
+        </div>
+      </div>
+
+      <!-- 3-Lane Airport Runway -->
+      <div class="relative w-full max-w-2xl mx-auto h-[340px] bg-[#36414d] border-4 border-[#151a1e] rounded-lg overflow-hidden select-none">
+        <div class="absolute inset-0 grid grid-cols-3 pointer-events-none">
+          <div class="border-r-4 border-dashed border-yellow-300/50 flex justify-center pt-2 text-xs text-white/40 font-pixel-en">GATE 1</div>
+          <div class="border-r-4 border-dashed border-yellow-300/50 flex justify-center pt-2 text-xs text-white/40 font-pixel-en">GATE 2</div>
+          <div class="flex justify-center pt-2 text-xs text-white/40 font-pixel-en">GATE 3</div>
+        </div>
+
+        <div id="runner-entities" class="absolute inset-0 pointer-events-none"></div>
+
+        <!-- Player Runner Sprite -->
+        <div id="runner-player" style="left: 50%;" class="absolute bottom-4 -translate-x-1/2 transition-all duration-150 flex flex-col items-center z-20">
+          <canvas id="runner-player-canvas" width="64" height="64" class="w-14 h-14 pixelated animate-walk"></canvas>
+          <span class="bg-sky-500 text-white text-[10px] font-bold px-1.5 rounded border border-black">🏃 衝刺中</span>
+        </div>
+
+        <!-- Overlay -->
+        <div id="runner-overlay" class="absolute inset-0 bg-black/80 z-30 flex flex-col items-center justify-center p-4 text-center">
+          <div class="text-4xl mb-2">🛫</div>
+          <h3 id="runner-overlay-title" class="text-xl md:text-2xl font-bold text-amber-300 mb-2">第三關：機場單字跑酷</h3>
+          <p id="runner-overlay-desc" class="text-xs md:text-sm text-slate-200 max-w-md mb-4">
+            按鍵盤「← / →」或下方按鈕左右切換跑道。閃避 🧳 行李箱障礙物，接住正確單字可獲 +25 金幣！
+          </p>
+          <button onclick="startRunnerGame()" class="pixel-btn pixel-btn-green text-base px-6 py-2.5">
+            🚀 開始起飛跑酷！
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-center gap-4 max-w-2xl mx-auto">
+        <button onclick="moveRunnerLane(-1)" class="pixel-btn pixel-btn-blue flex-1 py-3 text-base">⬅️ 向左切道</button>
+        <button onclick="moveRunnerLane(1)" class="pixel-btn pixel-btn-blue flex-1 py-3 text-base">向右切道 ➡️</button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: MUSEUM (博物館・全圖鑑) ==================== -->
+    <section id="view-museum" class="hidden pixel-box-parchment p-4 md:p-6 rounded-lg space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b-4 border-[#855434] pb-3">
+        <div class="flex items-center gap-3">
+          <canvas id="museum-header-canvas" width="48" height="48" class="w-11 h-11 pixelated"></canvas>
+          <div>
+            <h2 class="text-xl md:text-2xl font-bold text-stone-900">🏛️ 博物館：全角色・Boss・寵物・作物圖鑑</h2>
+            <p class="text-xs text-[#6e472b]">完整收錄草圖與規格表中的所有寵物（含隱藏版 006）、12 大語言 Boss 與八國作物！</p>
+          </div>
+        </div>
+        <button onclick="switchView('hub')" class="pixel-btn pixel-btn-green text-xs">🏠 返回主畫面</button>
+      </div>
+
+      <!-- Museum Tabs -->
+      <div class="flex flex-wrap gap-2">
+        <button onclick="renderMuseumTab('pets')" id="mus-tab-pets" class="mus-tab-btn pixel-btn pixel-btn-purple text-xs">🐾 動物蛋寵物圖鑑 (含 006)</button>
+        <button onclick="renderMuseumTab('bosses')" id="mus-tab-bosses" class="mus-tab-btn pixel-btn text-xs">👹 各語系 12 大 Boss 圖鑑</button>
+        <button onclick="renderMuseumTab('crops')" id="mus-tab-crops" class="mus-tab-btn pixel-btn text-xs">🌾 八大區域特色作物圖鑑</button>
+      </div>
+
+      <div id="museum-content-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 6: LIBRARY (圖書館・已學單字) ==================== -->
+    <section id="view-library" class="hidden pixel-box-parchment p-4 md:p-6 rounded-lg space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b-4 border-[#855434] pb-3">
+        <div class="flex items-center gap-3">
+          <canvas id="library-header-canvas" width="48" height="48" class="w-11 h-11 pixelated"></canvas>
+          <div>
+            <h2 class="text-xl md:text-2xl font-bold text-indigo-950">📚 圖書館：八國已學單字與題庫總覽</h2>
+            <p class="text-xs text-[#6e472b]">瀏覽英文、日文、韓文、中文、台語、越南文、德文、西班牙語完整題庫，綠色標記為你已答對學會的單字！</p>
+          </div>
+        </div>
+        <button onclick="switchView('hub')" class="pixel-btn pixel-btn-green text-xs">🏠 返回主畫面</button>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="pixel-box-wood p-3 rounded-lg flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap gap-1.5" id="library-lang-tabs">
+          <!-- Populated by JS -->
+        </div>
+        <div class="text-xs text-amber-200 font-bold">
+          已掌握單字數：<span id="library-learned-count" class="text-emerald-300">0</span> 詞
+        </div>
+      </div>
+
+      <div id="library-words-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 7: COPY SHOP (影印店・網站元素參考資料) ==================== -->
+    <section id="view-copyshop" class="hidden pixel-box-parchment p-4 md:p-6 rounded-lg space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b-4 border-[#855434] pb-3">
+        <div class="flex items-center gap-3">
+          <canvas id="copyshop-header-canvas" width="48" height="48" class="w-11 h-11 pixelated"></canvas>
+          <div>
+            <h2 class="text-xl md:text-2xl font-bold text-amber-950">🖨️ 影印店：網站元素參考資料與設計手冊</h2>
+            <p class="text-xs text-[#6e472b]">記錄本遊戲的像素美術設定、戰鬥演出機制、跨日登入彩蛋與八語系題庫架構。</p>
+          </div>
+        </div>
+        <button onclick="switchView('hub')" class="pixel-btn pixel-btn-green text-xs">🏠 返回主畫面</button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs md:text-sm">
+        <div class="bg-[#fffdf5] border-4 border-[#5c3821] p-4 rounded-lg space-y-2">
+          <h3 class="font-bold text-base text-[#3b2314] border-b-2 border-[#c9b382] pb-1">🎨 16-Bit 像素美術與原稿設定</h3>
+          <ul class="list-disc pl-5 space-y-1 text-[#4a321f]">
+            <li><b>主角群（4 種族・多配色）</b>：小人（男女可選，攻擊「丟字典」）、貓（白/棕/黑，攻擊「貓爪」）、柴犬（白/棕/黑，攻擊「搞破壞、大叫」）、史萊姆（淡綠/粉/淡藍，攻擊「咬」）。</li>
+            <li><b>12 大語言專屬 Boss</b>：結合各語系文化美食與人物（如：英文「你的『堡』」與 Miles、日文「秋」與「望紀川」、韓文「小鹽」與「小南」、中文「裕舜」、台語「金城」與「秀鳳」、越南文「Khâu」、德文「Brot」、西文「Jamón」）。</li>
+            <li><b>稀有度框（P14）</b>：藍色閃光「稀有」、紫色星芒「超稀有」、金色皇冠「傳說」以及隱藏版「006」。</li>
+          </ul>
+        </div>
+
+        <div class="bg-[#fffdf5] border-4 border-[#5c3821] p-4 rounded-lg space-y-2">
+          <h3 class="font-bold text-base text-[#3b2314] border-b-2 border-[#c9b382] pb-1">⚙️ 遊戲玩法與技術參考資料</h3>
+          <ul class="list-disc pl-5 space-y-1 text-[#4a321f]">
+            <li><b>關卡架構</b>：第一關「健身房格鬥答題」、中央「家／農場與動物蛋抽獎（家具待更新）」、第三關「機場跑酷（取代原音樂 Combo）」。</li>
+            <li><b>前端技術棧</b>：純 HTML5 Canvas 程式化像素精靈繪製（`image-rendering: pixelated`）、Tailwind CSS 復古木紋／羊皮紙／石磚邊框系統、Web Audio API 8-Bit 合成音效、Web Speech API 多語發音朗讀。</li>
+            <li><b>作者彩蛋（P15）</b>：戴黑框眼鏡、穿拉麵印花白短袖與紅短褲的像素狗狗製作人。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= MODAL: CHARACTER & VARIANT SELECTOR ================= -->
+  <div id="modal-character" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-3 overflow-y-auto">
+    <div class="pixel-box-parchment w-full max-w-xl p-5 rounded-lg space-y-4 my-auto">
+      <div class="flex items-center justify-between border-b-4 border-[#855434] pb-2">
+        <h3 class="text-lg font-bold text-[#3b2314]">🎭 選擇冒險主角與外觀配色</h3>
+        <button onclick="closeModal('modal-character')" class="pixel-btn pixel-btn-red text-xs px-2.5 py-1">✖ 關閉</button>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5" id="character-selector-grid">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Cosmetic Hat/Outfit Toggle if unlocked -->
+      <div class="bg-[#e8d5b5] border-2 border-[#5c3821] p-3 rounded flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs font-bold text-[#3b2314]">👓 特殊頭飾：眼鏡狗狗帽子</span>
+        <button id="btn-toggle-doghat" onclick="toggleDogHat()" class="pixel-btn text-xs">🔒 首次查看作者名片解鎖</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: CREATOR BUSINESS CARD (P15 作者名片) ================= -->
+  <div id="modal-creator" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-3 overflow-y-auto">
+    <div class="pixel-box-wood w-full max-w-lg p-5 rounded-lg space-y-4 my-auto">
+      <div class="flex items-center justify-between border-b-4 border-[#855434] pb-2">
+        <h3 class="text-lg font-bold text-amber-300">🐶 作者名片 (Creator Card)</h3>
+        <button onclick="closeModal('modal-creator')" class="pixel-btn pixel-btn-red text-xs px-2.5 py-1">✖ 關閉</button>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center gap-4 bg-[#26170d] border-4 border-amber-400 p-4 rounded-lg">
+        <!-- Exact Page 15 Pixel Dog Creator Portrait -->
+        <div class="relative w-28 h-28 bg-[#f8f1dc] border-4 border-[#1a0f08] rounded flex items-center justify-center flex-shrink-0">
+          <canvas id="creator-dog-canvas" width="64" height="64" class="w-24 h-24 pixelated"></canvas>
+          <span id="creator-tear-badge" class="hidden absolute top-1 right-1 text-base animate-bounce">💧</span>
+        </div>
+
+        <div class="flex-1 space-y-2 text-xs md:text-sm">
+          <div class="inline-block bg-amber-400 text-[#1a0f08] font-bold px-2 py-0.5 rounded text-xs">
+            製作人本尊・眼鏡拉麵狗
+          </div>
+          <div class="bg-[#3b2314] border border-amber-500/40 p-2.5 rounded space-y-1 text-amber-100">
+            <p><b>1.</b> 戴著招牌黑框眼鏡、身穿「拉麵印花白短袖」與「紅短褲」的像素小狗開發者。</p>
+            <p><b>2.</b> 希望你在打怪、種田與跑酷的過程中，輕鬆把八國語言放進口袋裡！</p>
+          </div>
+          <p id="creator-dynamic-quote" class="text-xs text-emerald-300 italic">
+            「很高興認識你！這頂眼鏡狗狗帽子跟 20 金幣就當作見面禮送給你吧！」
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: SETTINGS & ACHIEVEMENTS (設定與跨日登入成就) ================= -->
+  <div id="modal-settings" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-3 overflow-y-auto">
+    <div class="pixel-box-parchment w-full max-w-2xl p-5 rounded-lg space-y-4 my-auto">
+      <div class="flex items-center justify-between border-b-4 border-[#855434] pb-2">
+        <h3 class="text-lg font-bold text-[#3b2314]">⚙️ 系統設定 ＆ 登入成就模擬器</h3>
+        <button onclick="closeModal('modal-settings')" class="pixel-btn pixel-btn-red text-xs px-2.5 py-1">✖ 關閉</button>
+      </div>
+
+      <!-- Sound, Focus & Language Controls -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-[#e8d5b5] border-2 border-[#5c3821] p-3 rounded">
+        <div>
+          <label class="block text-xs font-bold mb-1">🔊 音效與音樂音量：</label>
+          <input type="range" id="volume-slider" min="0" max="100" value="70" oninput="changeVolume(this.value)" class="w-full accent-amber-600 cursor-pointer">
+          <div class="text-[11px] text-right font-bold" id="volume-text">70% (開啟)</div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">🎯 切換學習導向：</label>
+          <select id="set-goal-select" onchange="setLearningGoal(this.value)" class="w-full p-1.5 border-2 border-[#3b2314] bg-[#fffdf5] rounded text-xs font-bold">
+            <option value="travel">✈️ 日常旅遊</option>
+            <option value="exam">🎓 學業／檢定</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">🌐 切換學習語言：</label>
+          <select id="set-lang-select" onchange="setLearningLang(this.value)" class="w-full p-1.5 border-2 border-[#3b2314] bg-[#fffdf5] rounded text-xs font-bold">
+            <option value="en">🇺🇸 英文 (English)</option>
+            <option value="ja">🇯🇵 日文 (日本語)</option>
+            <option value="ko">🇰🇷 韓文 (한국어)</option>
+            <option value="zh">🇹🇼 中文 (華語)</option>
+            <option value="nan">🏮 台語 (臺灣話)</option>
+            <option value="vi">🇻🇳 越南文 (Tiếng Việt)</option>
+            <option value="de">🇩🇪 德文 (Deutsch)</option>
+            <option value="es">🇪🇸 西班牙語 (Español)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Login & Achievement Table Tester -->
+      <div class="pixel-box-wood p-3.5 rounded-lg space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-sm font-bold text-amber-300">🏆 登入條件與特殊成就測試台</span>
+          <button onclick="openModal('modal-creator')" class="pixel-btn text-xs">🐶 查看作者名片</button>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="triggerLoginEvent('daily')" class="pixel-btn pixel-btn-green text-xs">☀️ 每日首次登入 (+10G)</button>
+          <button onclick="triggerLoginEvent('intermittent')" class="pixel-btn pixel-btn-purple text-xs">🧩 14天斷續登入5-9天 (畸形作物)</button>
+          <button onclick="triggerLoginEvent('absent15')" class="pixel-btn text-xs">🍂 15天未登入 (我被忘記了)</button>
+          <button onclick="triggerLoginEvent('absent30')" class="pixel-btn pixel-btn-red text-xs">🕯️ 30天未登入 (蠟炬成灰淚始乾)</button>
+          <button onclick="triggerLoginEvent('streak30')" class="pixel-btn pixel-btn-blue text-xs">🍜 連續登入30天 (拉麵短袖+稀有種子)</button>
+        </div>
+        <div id="achievements-status-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 max-h-[200px] overflow-y-auto">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= PIXEL TOAST NOTIFICATION ================= -->
+  <div id="pixel-toast" class="fixed bottom-5 right-5 z-50 hidden pixel-dialog-box px-4 py-2.5 rounded text-xs md:text-sm font-bold text-amber-300 shadow-xl max-w-sm">
+    訊息通知
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. COMPLETE 8-LANGUAGE QUESTION BANKS (日常旅遊 & 學業／檢定 全部補滿！)
+       ========================================================================== */
+    const LANGUAGES = {
+      en: { code: 'en', name: '英文', flag: '🇺🇸', region: '英文區', speechLang: 'en-US' },
+      ja: { code: 'ja', name: '日文', flag: '🇯🇵', region: '日本', speechLang: 'ja-JP' },
+      ko: { code: 'ko', name: '韓文', flag: '🇰🇷', region: '韓國', speechLang: 'ko-KR' },
+      zh: { code: 'zh', name: '中文', flag: '🇹🇼', region: '中國', speechLang: 'zh-TW' },
+      nan: { code: 'nan', name: '台語', flag: '🏮', region: '台灣', speechLang: 'zh-TW' },
+      vi: { code: 'vi', name: '越南文', flag: '🇻🇳', region: '越南', speechLang: 'vi-VN' },
+      de: { code: 'de', name: '德文', flag: '🇩🇪', region: '德國', speechLang: 'de-DE' },
+      es: { code: 'es', name: '西班牙語', flag: '🇪🇸', region: '西班牙', speechLang: 'es-ES' }
+    };
+
+    const QUESTION_BANK = {
+      en: {
+        travel: [
+          { word: 'Boarding Pass', phonetic: '/ˈbɔːrdɪŋ pæs/', meaning: '登機證' },
+          { word: 'Customs', phonetic: '/ˈkʌstəmz/', meaning: '海關' },
+          { word: 'Round-trip Ticket', phonetic: '/ˌraʊnd ˈtrɪp ˈtɪkɪt/', meaning: '來回票' },
+          { word: 'Baggage Claim', phonetic: '/ˈbæɡɪdʒ kleɪm/', meaning: '行李提領處' },
+          { word: 'Reservation', phonetic: '/ˌrezərˈveɪʃn/', meaning: '預約／訂位' },
+          { word: 'Currency Exchange', phonetic: '/ˈkɜːrənsi ɪksˈtʃeɪndʒ/', meaning: '外幣兌換' },
+          { word: 'Platform', phonetic: '/ˈplætfɔːrm/', meaning: '月台' },
+          { word: 'Departure Gate', phonetic: '/dɪˈpɑːrtʃər ɡeɪt/', meaning: '登機門' }
+        ],
+        exam: [
+          { word: 'Comprehensive', phonetic: '/ˌkɑːmprɪˈhensɪv/', meaning: '全面的；綜合性的' },
+          { word: 'Inevitable', phonetic: '/ɪnˈevɪtəbl/', meaning: '不可避免的' },
+          { word: 'Hypothesis', phonetic: '/haɪˈpɑːθəsɪs/', meaning: '假說；前提' },
+          { word: 'Deteriorate', phonetic: '/dɪˈtɪriəreɪt/', meaning: '惡化；退化' },
+          { word: 'Substantial', phonetic: '/səbˈstænʃl/', meaning: '大量的；實質的' },
+          { word: 'Ambiguous', phonetic: '/æmˈbɪɡjuəs/', meaning: '模稜兩可的' },
+          { word: 'Implement', phonetic: '/ˈɪmplɪment/', meaning: '實施；執行' },
+          { word: 'Fluctuate', phonetic: '/ˈflʌktʃueɪt/', meaning: '波動；起伏' }
+        ]
+      },
+      ja: {
+        travel: [
+          { word: '搭乗券', phonetic: 'とうじょうけん (Tōjōken)', meaning: '登機證' },
+          { word: '改札口', phonetic: 'かいさつぐち (Kaisatsuguchi)', meaning: '剪票口' },
+          { word: 'お会計', phonetic: 'おかいけい (Okaikei)', meaning: '結帳' },
+          { word: '免税店', phonetic: 'めんぜいてん (Menzeiten)', meaning: '免稅店' },
+          { word: '乗り換え', phonetic: 'のりかえ (Norikae)', meaning: '轉車／換乘' },
+          { word: '片道切符', phonetic: 'かたみちきっぷ (Katamichi kippu)', meaning: '單程票' },
+          { word: '手荷物', phonetic: 'てにもつ (Tenimotsu)', meaning: '随身行李' },
+          { word: 'おすすめ', phonetic: 'Osusume', meaning: '推薦（料理/景點）' }
+        ],
+        exam: [
+          { word: '把握する', phonetic: 'はあくする (Haaku suru)', meaning: '掌握；理解（JLPT N2）' },
+          { word: '矛盾', phonetic: 'むじゅん (Mujun)', meaning: '矛盾（JLPT N2）' },
+          { word: '傾向', phonetic: 'けいこう (Keikō)', meaning: '傾向；趨勢（JLPT N2）' },
+          { word: '維持する', phonetic: 'いじする (Iji suru)', meaning: '維持；保持（JLPT N2）' },
+          { word: '抽象的', phonetic: 'ちゅうしょうてき (Chūshōteki)', meaning: '抽象的（JLPT N1）' },
+          { word: '妥協', phonetic: 'だきょう (Dakyō)', meaning: '妥協；讓步（JLPT N1）' },
+          { word: '促進する', phonetic: 'そくしんする (Sokushin suru)', meaning: '促進；推動（JLPT N2）' },
+          { word: '画期的', phonetic: 'かっきてき (Kakkiteki)', meaning: '劃時代的（JLPT N1）' }
+        ]
+      },
+      ko: {
+        travel: [
+          { word: '탑승권', phonetic: 'Tapseunggwon', meaning: '登機證' },
+          { word: '환전소', phonetic: 'Hwanjeonso', meaning: '換錢所' },
+          { word: '지하철역', phonetic: 'Jihacheol-yeok', meaning: '地鐵站' },
+          { word: '계산해 주세요', phonetic: 'Gyesanhae juseyo', meaning: '請幫我結帳' },
+          { word: '면세점', phonetic: 'Myeonsejeom', meaning: '免稅店' },
+          { word: '길 잃었어요', phonetic: 'Gil irheosseoyo', meaning: '我迷路了' },
+          { word: '영수증', phonetic: 'Yeongsujeung', meaning: '收據' },
+          { word: '예약했습니다', phonetic: 'Yeyakhaesseumnida', meaning: '我有預約了' }
+        ],
+        exam: [
+          { word: '환경 보호', phonetic: 'Hwangyeong boho', meaning: '環境保護（TOPIK 中級）' },
+          { word: '경제 성장', phonetic: 'Gyeongje seongjang', meaning: '經濟成長（TOPIK 中級）' },
+          { word: '해결책', phonetic: 'Haegyeolchaek', meaning: '解決對策（TOPIK 中高級）' },
+          { word: '비판적 사고', phonetic: 'Bipanjeok sago', meaning: '批判性思考（TOPIK 高級）' },
+          { word: '다양성', phonetic: 'Dayangseong', meaning: '多樣性（TOPIK 中級）' },
+          { word: '필수적이다', phonetic: 'Pilsujeogida', meaning: '不可或缺的（TOPIK 高級）' },
+          { word: '모순되다', phonetic: 'Mosundoeda', meaning: '自相矛盾（TOPIK 高級）' },
+          { word: '기여하다', phonetic: 'Giyeohada', meaning: '做出貢獻（TOPIK 中高級）' }
+        ]
+      },
+      zh: {
+        travel: [
+          { word: '入境申報單', phonetic: 'rù jìng shēn bào dān', meaning: '入境時填寫的旅客申報表' },
+          { word: '行李託運', phonetic: 'xíng lǐ tuō yùn', meaning: '將大件行李交由航空公司運送' },
+          { word: '高鐵轉乘', phonetic: 'gāo tiě zhuǎn chéng', meaning: '換乘高速鐵路列車' },
+          { word: '夜市小吃', phonetic: 'yè shì xiǎo chī', meaning: '夜晚市集裡的在地美食' },
+          { word: '青年旅舍', phonetic: 'qīng nián lǚ shè', meaning: '適合背包客的平價住宿' },
+          { word: '退稅櫃檯', phonetic: 'tuì shuì guì tái', meaning: '機場辦理購物退還稅金處' },
+          { word: '接駁巴士', phonetic: 'jiē bó bā shì', meaning: '往返車站與景點的短程公車' },
+          { word: '景點導覽', phonetic: 'jǐng diǎn dǎo lǎn', meaning: '觀光勝地的解說服務' }
+        ],
+        exam: [
+          { word: '未雨綢繆', phonetic: 'wèi yǔ chóu móu', meaning: '比喻事先做好防備與準備' },
+          { word: '相得益彰', phonetic: 'xiāng dé yì zhāng', meaning: '兩者互相配合使優點更顯著' },
+          { word: '循序漸進', phonetic: 'xún xù jiàn jìn', meaning: '依照次序逐步深入學習' },
+          { word: '高瞻遠矚', phonetic: 'gāo zhān yuǎn zhǔ', meaning: '眼光遠大，具有深遠見識' },
+          { word: '剖析', phonetic: 'pōu xī', meaning: '深入分析事物的本質與結構' },
+          { word: '斟酌', phonetic: 'zhēn zhuó', meaning: '反覆思量並權衡利弊' },
+          { word: '潛移默化', phonetic: 'qián yí mò huà', meaning: '在不知不覺中受到影響而改變' },
+          { word: '言簡意賅', phonetic: 'yán jiǎn yì gāi', meaning: '言語簡明扼要而含義豐富' }
+        ]
+      },
+      nan: {
+        travel: [
+          { word: '食飽未？', phonetic: 'Tsia̍h-pá--buē?', meaning: '吃飽了嗎？（台語親切問候）' },
+          { word: '借問一下', phonetic: 'Tsioh-mn̄g--tsi̍t-ē', meaning: '請問一下（問路常用）' },
+          { word: '偌濟錢？', phonetic: 'Guā-tsē tsînn?', meaning: '多少錢？（購物詢價）' },
+          { word: '真好食！', phonetic: 'Tsin hó-tsia̍h!', meaning: '非常好吃！' },
+          { word: '火車頭', phonetic: 'Hué-tshia-thâu', meaning: '火車站' },
+          { word: '夜市仔', phonetic: 'Iā-tshī-á', meaning: '夜市' },
+          { word: '鬥相共', phonetic: 'Tàu-sann-kāng', meaning: '互相幫忙' },
+          { word: '多謝！', phonetic: 'To-siā!', meaning: '謝謝！' }
+        ],
+        exam: [
+          { word: '毋通', phonetic: 'M̄-thang', meaning: '不可以；千萬不要（台語認證詞彙）' },
+          { word: '按怎', phonetic: 'Án-tsuánn', meaning: '怎麼樣；如何' },
+          { word: '頂真', phonetic: 'Tíng-tsin', meaning: '做事認真、嚴謹不馬虎' },
+          { word: '骨力', phonetic: 'Kut-la̍t', meaning: '勤勞、努力打拚' },
+          { word: '心適', phonetic: 'Sim-sik', meaning: '有趣、好玩' },
+          { word: '體貼', phonetic: 'Thé-thiap', meaning: '設身處地替人著想' },
+          { word: '拍拚', phonetic: 'Phah-piànn', meaning: '努力奮鬥' },
+          { word: '順紲', phonetic: 'Sūn-suà', meaning: '順便、趁著這個機會' }
+        ]
+      },
+      vi: {
+        travel: [
+          { word: 'Sân bay', phonetic: 'San-bai', meaning: '機場' },
+          { word: 'Hộ chiếu', phonetic: 'Ho-chieu', meaning: '護照' },
+          { word: 'Tính tiền', phonetic: 'Tinh-tien', meaning: '結帳／算錢' },
+          { word: 'Phở bò', phonetic: 'Fe-bo', meaning: '牛肉河粉' },
+          { word: 'Cảm ơn', phonetic: 'Gam-on', meaning: '謝謝' },
+          { word: 'Bao nhiêu tiền?', phonetic: 'Bao-nhieu-tien', meaning: '多少錢？' },
+          { word: 'Khách sạn', phonetic: 'Khach-san', meaning: '飯店／旅館' },
+          { word: 'Xin chào', phonetic: 'Sin-chao', meaning: '你好' }
+        ],
+        exam: [
+          { word: 'Môi trường', phonetic: 'Moi-truong', meaning: '環境（越南語檢定中級）' },
+          { word: 'Kinh tế', phonetic: 'Kinh-te', meaning: '經濟（越南語檢定中級）' },
+          { word: 'Văn hóa', phonetic: 'Van-hoa', meaning: '文化（越南語檢定初級）' },
+          { word: 'Phát triển', phonetic: 'Phat-trien', meaning: '發展（越南語檢定中級）' },
+          { word: 'Giáo dục', phonetic: 'Giao-duc', meaning: '教育（越南語檢定中級）' },
+          { word: 'Trách nhiệm', phonetic: 'Trach-nhiem', meaning: '責任（越南語檢定高級）' },
+          { word: 'Hợp tác', phonetic: 'Hop-tac', meaning: '合作（越南語檢定中級）' },
+          { word: 'Bảo vệ', phonetic: 'Bao-ve', meaning: '保護（越南語檢定中級）' }
+        ]
+      },
+      de: {
+        travel: [
+          { word: 'Flughafen', phonetic: '/ˈfluːkhaːfn̩/', meaning: '機場' },
+          { word: 'Reisepass', phonetic: '/ˈʁaɪ̯zəˌpas/', meaning: '護照' },
+          { word: 'Hauptbahnhof', phonetic: '/ˈhaʊ̯ptbaːnˌhoːf/', meaning: '中央火車站' },
+          { word: 'Die Rechnung, bitte', phonetic: '/diː ˈʁɛçnʊŋ ˈbɪtə/', meaning: '請給我帳單（結帳）' },
+          { word: 'Entschuldigung', phonetic: '/ɛntˈʃʊldɪɡʊŋ/', meaning: '不好意思／對不起' },
+          { word: 'Fahrkarte', phonetic: '/ˈfaːɐ̯ˌkaʁtə/', meaning: '車票' },
+          { word: 'Ausgang', phonetic: '/ˈaʊ̯sɡaŋ/', meaning: '出口' },
+          { word: 'Gute Reise!', phonetic: '/ˈɡuːtə ˈʁaɪ̯zə/', meaning: '祝你旅途愉快！' }
+        ],
+        exam: [
+          { word: 'Umweltschutz', phonetic: '/ˈʊmvɛltˌʃʊts/', meaning: '環境保護（Goethe B1）' },
+          { word: 'Verantwortung', phonetic: '/fɛɐ̯ˈʔantvɔʁtʊŋ/', meaning: '責任（Goethe B2）' },
+          { word: 'Zusammenhang', phonetic: '/tsuˈzamənhaŋ/', meaning: '關聯；脈絡（Goethe B2）' },
+          { word: 'Voraussetzung', phonetic: '/foˈʁaʊ̯sˌzɛtsʊŋ/', meaning: '前提條件（Goethe B2）' },
+          { word: 'Entwicklung', phonetic: '/ɛntˈvɪklʊŋ/', meaning: '發展；演變（Goethe B1）' },
+          { word: 'Wissenschaft', phonetic: '/ˈvɪsn̩ʃaft/', meaning: '科學；學術（Goethe B1）' },
+          { word: 'Widerspruch', phonetic: '/ˈviːdɐʃpʁʊx/', meaning: '矛盾；異議（Goethe C1）' },
+          { word: 'Nachhaltigkeit', phonetic: '/ˈnaːxhaltɪçkaɪ̯t/', meaning: '永續性（Goethe B2）' }
+        ]
+      },
+      es: {
+        travel: [
+          { word: 'Aeropuerto', phonetic: '/aeɾoˈpweɾto/', meaning: '機場' },
+          { word: 'Pasaporte', phonetic: '/pasaˈpoɾte/', meaning: '護照' },
+          { word: 'La cuenta, por favor', phonetic: '/la ˈkwenta poɾ faˈβoɾ/', meaning: '請幫我結帳' },
+          { word: 'Estación de tren', phonetic: '/estaˈθjon de tɾen/', meaning: '火車站' },
+          { word: 'Equipaje', phonetic: '/ekiˈpaxe/', meaning: '行李' },
+          { word: '¿Dónde está...?', phonetic: '/ˈdonde esˈta/', meaning: '……在哪裡？' },
+          { word: 'Alojamiento', phonetic: '/aloxaˈmjento/', meaning: '住宿' },
+          { word: '¡Buen viaje!', phonetic: '/bwen ˈbjaxe/', meaning: '旅途愉快！' }
+        ],
+        exam: [
+          { word: 'Medio ambiente', phonetic: '/ˈmeðjo amˈbjente/', meaning: '自然環境（DELE B1）' },
+          { word: 'Desarrollo', phonetic: '/desaˈroʎo/', meaning: '發展（DELE B1）' },
+          { word: 'Consecuencia', phonetic: '/konseˈkwenθja/', meaning: '後果；結果（DELE B2）' },
+          { word: 'Imprescindible', phonetic: '/impɾesθinˈdiβle/', meaning: '不可或缺的（DELE B2）' },
+          { word: 'Contradicción', phonetic: '/kontɾaðikˈθjon/', meaning: '矛盾（DELE B2）' },
+          { word: 'Investigación', phonetic: '/imbestiɣaˈθjon/', meaning: '研究；調查（DELE B1）' },
+          { word: 'Sostenibilidad', phonetic: '/sosteniβiliˈðað/', meaning: '永續發展（DELE C1）' },
+          { word: 'Perspectiva', phonetic: '/peɾspekˈtiβa/', meaning: '觀點；視角（DELE B2）' }
+        ]
+      }
+    };
+
+    /* ==========================================================================
+       2. BOSSES (Pages 2-6 + Spec Table), CROPS (8 Regions), & PETS (Pages 7-10, 14)
+       ========================================================================== */
+    const LANGUAGE_BOSSES = {
+      en: [
+        { id: 'boss_burger', name: '你的「堡」', move: '丟酸黃瓜飛盤', proj: '🥒', desc: '美式起司漢堡霸主，會高速投擲酸黃瓜飛盤！' },
+        { id: 'boss_miles', name: 'Miles', move: '胯下運球後仰跳投', proj: '🏀', desc: '紅白反戴棒球帽街頭球手，施展華麗後仰跳投！' }
+      ],
+      ja: [
+        { id: 'boss_aki', name: '秋', move: '居合斬', proj: '⚔️', desc: '身披黑金甲冑的日本武士，拔刀瞬間閃出居合斬！' },
+        { id: 'boss_mochikawa', name: '望紀川', move: '金幣飛鏢', proj: '🪙', desc: '額戴護額的黑貓忍者，手裏劍化為閃亮金幣飛鏢！' }
+      ],
+      ko: [
+        { id: 'boss_salt', name: '小鹽', move: '黃金十二秒光環', proj: '✨', desc: '頭戴耳麥的韓流偶像，釋放耀眼的黃金十二秒光環！' },
+        { id: 'boss_nam', name: '小南', move: '360 度旋風踢', proj: '🌪️', desc: '綁著高馬尾的跆拳道黑帶少女，使出 360 度旋風踢！' }
+      ],
+      zh: [
+        { id: 'boss_yushun', name: '裕舜', move: '槍舞甩刀', proj: '🔱', desc: '身著紅金靠旗的京劇武生，舞動長槍與大刀！' }
+      ],
+      nan: [
+        { id: 'boss_jincheng', name: '金城', move: '報紙亂打', proj: '📰', desc: '白背心藍白拖的親切阿公，捲起報紙就是一陣亂打！' },
+        { id: 'boss_xiufeng', name: '秀鳳', move: '不求人開扁', proj: '🍳', desc: '桃紅上衣拿著鍋鏟的阿嬤，順手抄起不求人開扁！' }
+      ],
+      vi: [
+        { id: 'boss_khau', name: 'Khâu', move: '大跳越南鼓', proj: '🥁', desc: '頭戴斗笠、身穿粉色奧黛的少女，敲響震撼越南鼓！' }
+      ],
+      de: [
+        { id: 'boss_brot', name: 'Brot', move: '從天而降大麵包', proj: '🍞', desc: '香脆的德式酸種麵包精靈，召喚巨型麵包從天而降！' }
+      ],
+      es: [
+        { id: 'boss_jamon', name: 'Jamón', move: '披風引敵後牛撞', proj: '🐂', desc: '披著鬥牛士紅披風的伊比利火腿，引誘對手後猛牛衝撞！' }
+      ]
+    };
+
+    const REGIONAL_CROPS = {
+      en: [
+        { id: 'en_corn', name: '玉米', icon: '🌽', cost: 15, sell: 40 },
+        { id: 'en_apple', name: '蘋果', icon: '🍎', cost: 25, sell: 65 },
+        { id: 'en_pumpkin', name: '南瓜', icon: '🎃', cost: 35, sell: 95 }
+      ],
+      ja: [
+        { id: 'ja_radish', name: '蘿蔔', icon: '🥕', cost: 15, sell: 40 },
+        { id: 'ja_persimmon', name: '柿子', icon: '🍊', cost: 25, sell: 65 },
+        { id: 'ja_melon', name: '哈密瓜', icon: '🍈', cost: 40, sell: 110 }
+      ],
+      ko: [
+        { id: 'ko_cabbage', name: '白菜', icon: '🥬', cost: 15, sell: 40 },
+        { id: 'ko_chili', name: '辣椒', icon: '🌶️', cost: 25, sell: 65 },
+        { id: 'ko_ginseng', name: '人蔘', icon: '🫚', cost: 45, sell: 125 }
+      ],
+      zh: [
+        { id: 'zh_soy', name: '大豆', icon: '🫛', cost: 15, sell: 40 },
+        { id: 'zh_tea', name: '茶樹', icon: '🍃', cost: 25, sell: 65 },
+        { id: 'zh_peach', name: '蟠桃', icon: '🍑', cost: 40, sell: 110 }
+      ],
+      nan: [
+        { id: 'nan_banana', name: '香蕉', icon: '🍌', cost: 15, sell: 40 },
+        { id: 'nan_sweetpotato', name: '地瓜', icon: '🍠', cost: 20, sell: 55 },
+        { id: 'nan_pineapple', name: '鳳梨', icon: '🍍', cost: 30, sell: 80 },
+        { id: 'nan_mango', name: '愛文芒果', icon: '🥭', cost: 40, sell: 115 }
+      ],
+      vi: [
+        { id: 'vi_rice', name: '稻米', icon: '🌾', cost: 15, sell: 40 },
+        { id: 'vi_coffee', name: '咖啡', icon: '☕', cost: 25, sell: 65 },
+        { id: 'vi_durian', name: '榴槤', icon: '🍈', cost: 45, sell: 125 }
+      ],
+      de: [
+        { id: 'de_potato', name: '馬鈴薯', icon: '🥔', cost: 15, sell: 40 },
+        { id: 'de_asparagus', name: '白蘆筍', icon: '🥦', cost: 25, sell: 65 },
+        { id: 'de_rye', name: '黑麥', icon: '🌾', cost: 35, sell: 95 }
+      ],
+      es: [
+        { id: 'es_olive', name: '橄欖', icon: '🫒', cost: 15, sell: 40 },
+        { id: 'es_orange', name: '柳橙', icon: '🍊', cost: 25, sell: 65 },
+        { id: 'es_saffron', name: '番紅花', icon: '🌺', cost: 45, sell: 130 }
+      ]
+    };
+
+    const PET_CATALOG = [
+      // Page 7: 稀有 (Rare)
+      { id: 'pet_raccoon', name: '浣熊', emoji: '🦝', rarity: 'rare', rarityLabel: '稀有', desc: '戴著黑眼罩的森林小淘氣。' },
+      { id: 'pet_squirrel', name: '松鼠', emoji: '🐿️', rarity: 'rare', rarityLabel: '稀有', desc: '抱著橡果的大尾巴松鼠。' },
+      { id: 'pet_tanuki', name: '狸貓', emoji: '🧸', rarity: 'rare', rarityLabel: '稀有', desc: '頭頂放著綠葉的圓滾滾狸貓。' },
+      { id: 'pet_magpie', name: '喜鵲', emoji: '🐦‍⬛', rarity: 'rare', rarityLabel: '稀有', desc: '黑白相間帶來好運的報喜鳥。' },
+      { id: 'pet_monkey', name: '猴子', emoji: '🐒', rarity: 'rare', rarityLabel: '稀有', desc: '金毛藍臉的活潑小猴子。' },
+      { id: 'pet_bluemagpie', name: '台灣藍鵲', emoji: '🐦', rarity: 'rare', rarityLabel: '稀有', desc: '紅嘴藍羽長尾的台灣國寶鳥！' },
+      { id: 'pet_buffalo', name: '水牛', emoji: '🐃', rarity: 'rare', rarityLabel: '稀有', desc: '勤奮耕田的台灣大水牛。' },
+      { id: 'pet_hedgehog', name: '刺蝟', emoji: '🦔', rarity: 'rare', rarityLabel: '稀有', desc: '害羞蜷縮成一顆球的小刺蝟。' },
+      // Page 8: 超稀有 (Super Rare)
+      { id: 'pet_panda', name: '熊貓', emoji: '🐼', rarity: 'super', rarityLabel: '超稀有', desc: '抱著嫩竹葉啃食的黑白圓滾熊貓。' },
+      { id: 'pet_formosanbear', name: '台灣黑熊', emoji: '🐻', rarity: 'super', rarityLabel: '超稀有', desc: '胸前有著雪白 V 字領的台灣黑熊！' },
+      { id: 'pet_bull', name: '鬥牛', emoji: '🐂', rarity: 'super', rarityLabel: '超稀有', desc: '鼻噴熱氣、氣勢十足的西班牙黑鬥牛。' },
+      // Page 9: 傳說 (Legendary)
+      { id: 'pet_eagle', name: '老鷹', emoji: '🦅', rarity: 'legend', rarityLabel: '傳說', desc: '白頭金喙、翱翔天際的王者之鷹。' },
+      { id: 'pet_deer', name: '梅花鹿', emoji: '🦌', rarity: 'legend', rarityLabel: '傳說', desc: '嘴裡銜著靈芝／梅花果實的祥瑞梅花鹿。' },
+      { id: 'pet_tiger', name: '老虎', emoji: '🐯', rarity: 'legend', rarityLabel: '傳說', desc: '額頭帶著王字的威風金斑猛虎。' },
+      { id: 'pet_leopardcat', name: '石虎', emoji: '🐆', rarity: 'legend', rarityLabel: '傳說', desc: '耳後有白斑、額頭兩條白線的珍貴石虎！' },
+      { id: 'pet_cointurtle', name: '帶銅錢烏龜', emoji: '🐢', rarity: 'legend', rarityLabel: '傳說', desc: '背殼浮現招財金銅錢的長壽神龜。' },
+      { id: 'pet_dachshund', name: '臘腸狗', emoji: '🌭', rarity: 'legend', rarityLabel: '傳說', desc: '短腿長身體的棕色可愛臘腸犬。' },
+      { id: 'pet_blackpig', name: '黑豬', emoji: '🐖', rarity: 'legend', rarityLabel: '傳說', desc: '身邊跟著一顆松露／橡果的福氣黑豬。' },
+      // Page 10: 隱藏版寵物 006
+      { id: 'pet_006', name: '隱藏版・006', emoji: '👾', rarity: 'secret', rarityLabel: '隱藏 006', desc: '編號 006 的神秘幻獸！只有真正的超級幸運兒才能孵化出來！' }
+    ];
+
+    /* ==========================================================================
+       3. GAME STATE
+       ========================================================================== */
+    const state = {
+      goal: 'travel', // 'travel' | 'exam'
+      lang: 'en',
+      species: 'human', // 'human' | 'cat' | 'shiba' | 'slime'
+      variant: 'boy',   // human: 'boy'|'girl'; cat/shiba: 'white'|'brown'|'black'; slime: 'green'|'pink'|'blue'
+      hasDogHat: false,
+      equipDogHat: false,
+      coins: 120,
+      level: 1,
+      exp: 0,
+      volume: 0.7,
+      soundOn: true,
+      loginDays: 1,
+      mutantCropsActive: false,
+      selectedSeedIdx: 0,
+      plots: [
+        { id: 0, crop: { name: '玉米', icon: '🌽', sell: 40 }, stage: 3, mutant: false },
+        { id: 1, crop: { name: '蘋果', icon: '🍎', sell: 65 }, stage: 2, mutant: false },
+        { id: 2, crop: null, stage: 0, mutant: false },
+        { id: 3, crop: null, stage: 0, mutant: false },
+        { id: 4, crop: null, stage: 0, mutant: false },
+        { id: 5, crop: null, stage: 0, mutant: false }
+      ],
+      unlockedPets: ['pet_raccoon'],
+      learnedWords: ['Boarding Pass', 'Customs'],
+      achievements: {
+        dailyLogin: true,
+        intermittent14: false,
+        absent15: false,
+        absent30: false,
+        streak30: false,
+        creatorCard: false
+      }
+    };
+
+    /* ==========================================================================
+       4. 16-BIT PIXEL CANVAS ART RENDERER (Protagonists, Bosses, UI Icons, Creator)
+       ========================================================================== */
+    function drawPixelMatrix(ctx, grid, palette, pixelSize = 3, offsetX = 0, offsetY = 0) {
+      for (let y = 0; y < grid.length; y++) {
+        const row = grid[y];
+        for (let x = 0; x < row.length; x++) {
+          const ch = row[x];
+          if (palette[ch]) {
+            ctx.fillStyle = palette[ch];
+            ctx.fillRect(offsetX + x * pixelSize, offsetY + y * pixelSize, pixelSize, pixelSize);
+          }
+        }
+      }
+    }
+
+    // Draw Protagonist Sprite onto any Canvas
+    function renderProtagonistToCanvas(canvas, species, variant, withHat = false) {
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const scale = Math.floor(canvas.width / 16);
+
+      if (species === 'human' && variant === 'boy') {
+        // Newly illustrated 16-bit Chibi Boy (Brown hair, red/white cap, blue vest, shorts)
+        drawPixelMatrix(ctx, [
+          "....RRRRRR......",
+          "...RRRRWWRR.....",
+          "..RRRRRRRRRR....",
+          "...HSSSSSSH.....",
+          "...HSEWSEWH.....",
+          "...HSSSSSSH.....",
+          "....SSMMSS......",
+          "...BBBBBBBB.....",
+          "..SBBBBBBBBS....",
+          "..SBWBBBBWBS....",
+          "...BBBBBBBB.....",
+          "....NNNNNN......",
+          "....NN..NN......",
+          "....SS..SS......",
+          "...KK....KK.....",
+          "................"
+        ], { R: '#e63946', W: '#ffffff', H: '#5c3821', S: '#ffcc99', E: '#1a1a1a', M: '#d96b6b', B: '#2563eb', N: '#1e293b', K: '#7c2d12' }, scale);
+      } else if (species === 'human' && variant === 'girl') {
+        // Newly illustrated 16-bit Chibi Girl (Twin-tails brown hair, hairpin, coral tunic, pleated skirt)
+        drawPixelMatrix(ctx, [
+          "....HHHHHH......",
+          "...HHHHHHHH.....",
+          "..HHSSSSSSHH....",
+          ".HHYSEWSEWYHH...",
+          ".HH.SSSSSS.HH...",
+          "....SSMMSS......",
+          "...CCCCCCCC.....",
+          "..SCCCCCCCCS....",
+          "..SCWCCCCWCS....",
+          "...CCCCCCCC.....",
+          "...PPPPPPPP.....",
+          "..PPPPPPPPPP....",
+          "....SS..SS......",
+          "....SS..SS......",
+          "...KK....KK.....",
+          "................"
+        ], { H: '#6b3e26', Y: '#ffd166', S: '#ffd6b3', E: '#1a1a1a', W: '#ffffff', M: '#e65c7b', C: '#f43f5e', P: '#3b82f6', K: '#5c3821' }, scale);
+      } else if (species === 'cat') {
+        // Page 11 & Table: Cat (white / brown / black)
+        const pal = {
+          white: { B: '#f8fafc', O: '#1e293b', S: '#cbd5e1', P: '#fda4af', E: '#111111' },
+          brown: { B: '#d98a3c', O: '#1e293b', S: '#fff8e7', P: '#fda4af', E: '#111111' },
+          black: { B: '#334155', O: '#0f172a', S: '#64748b', P: '#f472b6', E: '#facc15' }
+        }[variant] || { B: '#d98a3c', O: '#1e293b', S: '#fff8e7', P: '#fda4af', E: '#111111' };
+
+        drawPixelMatrix(ctx, [
+          "..OO......OO....",
+          ".OBBO....OBBO...",
+          ".OBBBBBBBBBBO...",
+          "OOBBEBBBBBEBOO..",
+          "OOBBBBBPBBBBOO..",
+          ".OBBBBBBBBBBO...",
+          "..OSSSSSSSSO....",
+          "..OBBBBBBBBO.OO.",
+          "..OBBBBBBBBOOBO.",
+          "..OBBBBBBBBOBBO.",
+          "..OBBBBBBBBOOO..",
+          "...OBBOOBBO.....",
+          "...OOOO.OOOO....",
+          "................",
+          "................",
+          "................"
+        ], pal, scale);
+      } else if (species === 'shiba') {
+        // Page 11 & Table: Shiba Inu with Red Bandana (white / brown / black)
+        const pal = {
+          white: { B: '#f8fafc', O: '#1e293b', S: '#ffffff', R: '#dc2626', E: '#111111' },
+          brown: { B: '#e08e36', O: '#1e293b', S: '#fff8e7', R: '#dc2626', E: '#111111' },
+          black: { B: '#27272a', O: '#09090b', S: '#eab308', R: '#dc2626', E: '#ffffff' }
+        }[variant] || { B: '#e08e36', O: '#1e293b', S: '#fff8e7', R: '#dc2626', E: '#111111' };
+
+        drawPixelMatrix(ctx, [
+          "..OO......OO....",
+          ".OBBO....OBBO...",
+          ".OBBBBBBBBBBO...",
+          ".OBBSBBBBSBBO...",
+          ".OBBEBBBBBEBO...",
+          ".OSSSSOEOSSSO...",
+          "..OSSSSSSSSO....",
+          "...ORRRRRRO.OO..",
+          "..OBRRRRRRBOBO..",
+          "..OBBBBBBBBBO...",
+          "..OBBBBBBBBBO...",
+          "...OBBOOBBO.....",
+          "...OOOO.OOOO....",
+          "................",
+          "................",
+          "................"
+        ], pal, scale);
+      } else if (species === 'slime') {
+        // Page 13: Pastel Green, Pastel Pink, Pastel Blue Slime
+        const pal = {
+          green: { B: '#bbf7d0', O: '#111111', E: '#111111', W: '#f0fdf4' },
+          pink:  { B: '#fbcfe8', O: '#111111', E: '#111111', W: '#fdf2f8' },
+          blue:  { B: '#bae6fd', O: '#111111', E: '#111111', W: '#f0f9ff' }
+        }[variant] || { B: '#bbf7d0', O: '#111111', E: '#111111', W: '#f0fdf4' };
+
+        drawPixelMatrix(ctx, [
+          "................",
+          ".....OOOOOO.....",
+          "...OOBBBBBBOO...",
+          "..OBBBBBBBBBBO..",
+          ".OBBBBBBBBBBBBO.",
+          ".OBBBEEBBEEBBBO.",
+          ".OBBBEWBBEWBBBO.",
+          ".OBBBEWBBEWBBBO.",
+          ".OBBBEEBBEEBBBO.",
+          ".OBBBBBBBBBBBBO.",
+          "..OBBBBBBBBBBO..",
+          "...OOOOOOOOOO...",
+          "................",
+          "................",
+          "................",
+          "................"
+        ], pal, scale);
+      }
+
+      // Equip Glasses Dog Hat reward if toggled!
+      if (withHat) {
+        ctx.fillStyle = '#e08e36';
+        ctx.fillRect(scale * 4, 0, scale * 8, scale * 2);
+        ctx.fillStyle = '#111111';
+        ctx.fillRect(scale * 4, scale * 1, scale * 3, scale * 2);
+        ctx.fillRect(scale * 9, scale * 1, scale * 3, scale * 2);
+      }
+    }
+
+    // Draw All 12 Custom Bosses matching Pages 2-6
+    function renderBossToCanvas(canvas, bossId) {
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const s = Math.floor(canvas.width / 16);
+
+      const bossSprites = {
+        boss_burger: { // Page 4 Burger
+          grid: [
+            "....OOOOOOOO....",
+            "..OOBBBBBBBBOO..",
+            ".OBBWBBBBWBBBBO.",
+            ".OBBEBBBBBEBBBO.",
+            ".OBBBBBMBBBBBBO.",
+            "OOGGGGGGGGGGGGOO",
+            ".OYYYYYYYYYYYYO.",
+            ".OOMMMMMMMMMMOO.",
+            "..OOBBBBBBBBOO..",
+            "...OOOOOOOOOO...",
+            "................",
+            "................",
+            "................",
+            "................",
+            "................",
+            "................"
+          ],
+          pal: { O: '#1a0f08', B: '#e09f3e', W: '#ffffff', E: '#111111', M: '#6f1d1b', G: '#55a630', Y: '#ffd166' }
+        },
+        boss_miles: { // Page 3 Cap Boy
+          grid: [
+            "....RRRRWW......",
+            "...RRRRRRRR.....",
+            "...HSSSSSSH.....",
+            "...HSEWSEWH.....",
+            "...HSSSSSSH.....",
+            "...RRRRRRRR.....",
+            "..SRWWRRWWRRS...",
+            "..SRWWRRWWRRS...",
+            "...BBBBBBBB.....",
+            "...BB....BB.....",
+            "..RR......RR....",
+            "................",
+            "................",
+            "................",
+            "................",
+            "................"
+          ],
+          pal: { R: '#d90429', W: '#ffffff', H: '#4a2e16', S: '#ffcc99', E: '#111111', B: '#2b2d42' }
+        },
+        boss_aki: { // Page 3 Samurai
+          grid: [
+            "..YY..OOOO..YY..",
+            "...YYOOOOOOYY...",
+            "..OOOOOOOOOOOO..",
+            "...HSSSSSSH.....",
+            "...HSEWSEWH.....",
+            "..OOOOOOOOOOOO..",
+            ".SOORROOOORROOS.",
+            ".SOORROOOORROOS.",
+            "..OOOOOOOOOOOO..",
+            "...OO....OO.....",
+            "..OO......OO....",
+            "................",
+            "................",
+            "................",
+            "................",
+            "................"
+          ],
+          pal: { Y: '#ffd166', O: '#2b2d42', H: '#111111', S: '#ffcc99', E: '#111111', W: '#ffffff', R: '#d90429' }
+        },
+        boss_mochikawa: { // Page 3 Black Ninja Cat
+          grid: [
+            "..OO......OO....",
+            ".OBBO....OBBO...",
+            ".ORRRRRRRRRRO...",
+            ".ORRWWWWWWWRRO..",
+            ".OBBEBBBBBEBO...",
+            ".OPPPPPPPPPPO...",
+            "..ORRRRRRRRO....",
+            "..OBBBBBBBBO....",
+            "..OBBBBBBBBO.OO.",
+            "...OBBOOBBO..OO.",
+            "...OOOO.OOOO....",
+            "................",
+            "................",
+            "................",
+            "................",
+            "................"
+          ],
+          pal: { O: '#111111', B: '#2b2d42', R: '#d90429', W: '#cbd5e1', E: '#facc15', P: '#5a189a' }
+        },
+        boss_salt: { // Page 3 Idol with Headset Mic
+          grid: [
+            "....HHHHHH......",
+            "...HHHHHHHH.....",
+            "...HSSSSSSH.....",
+            "..MHSEWSEWH.....",
+            "..MMSSSSSSH.....",
+            "...GGGGGGGG.....",
+            "..SGGWWWWGGS....",
+            "..SGGWWWWGGS....",
+            "...OOOOOOOO.....",
+            "...OO....OO.....",
+            "..WW......WW....",
+            "................",
+            "................",
+            "................",
+            "................",
+            "................"
+          ],
+          pal: { H: '#5c3821', S: '#ffd6b3', E: '#111111', W: '#ffffff', M: '#334155', G: '#6b705c', O: '#1e293b' }
+        },
+        boss_nam: { // Page 3 Taekwondo Ponytail Girl
+          grid: [
+            "....HHHHHH..HH..",
+            "...WWWWWWWW.HH..",
+            "...HSSSSSSH.....",
+            "...HSEWSEWH.....",
+            "...HSSSSSSH.....",
+            "...WWWWWWWW.....",
+            "..SWWOOOOOWWS...",
+            "...OOOOOOOO.....",
+            "...WWWWWWWW.....",
+            "..WW......WW....",
+            "..SS......SS....",
+            "................",
+            "................",
+            "................",
+            "................",
+            "................"
+          ],
+          pal: { H: '#4a2e16', W: '#ffffff', S: '#ffd6b3', E: '#111111', O: '#111111' }
+        },
+        boss_yushun: { // Page 6 Red Peking Opera General
+          grid: [
+            ".YY..RRRR..YY...",
+            "..YYRYYYYRYY....",
+            "...HSSSSSSH.....",
+            "...HSEWSEWH.....",
+            "..RRRRRRRRRR....",
+            ".RRRRYYYYRRRR...",
+            ".RRRRYYYYRRRR...",
+            "..RRRRRRRRRR....",
+            "...RR....RR.....",
+            "..OO......OO....",
+            "................",
+            "................",
+            "................",
+            "................",
+            "................",
+            "................"
+          ],
+          pal: { Y: '#ffd166', R: '#d90429', H: '#111111', S: '#ffd6b3', E: '#111111', W: '#ffffff', O: '#111111' }
+        },
+        boss_jincheng: { // Page 2 Taiwanese Grandpa in White Tank Top & Blue Slippers
+          grid: [
+            "....GGGGGG......",
+            "...GGGGGGGG.....",
+            "...SSSSSSSS.....",
+            "..OSSEWWSSEWO...",
+            "...SSSSSSSS.....",
+            "...WWWWWWWW.....",
+            "..SWWWWWWWWS....",
+            "..SWWWWWWWWS....",
+            "...OOOOOOOO.....",
+            "...OO....OO.....",
+            "..BB......BB....",
+            "................",
+            "................",
+            "................",
+            "................",
+            "................"
+          ],
+          pal: { G: '#4a5568', S: '#f4a261', O: '#111111', E: '#111111', W: '#ffffff', B: '#2563eb' }
+        },
+        boss_xiufeng: { // Page 2 Taiwanese Grandma in Magenta Shirt holding Spatula
+          grid: [
+            ".....GGGG.......",
+            "...GGGGGGGG.....",
+            "...SSSSSSSS.....",
+            "...SSEWSEWS.....",
+            "...SSSSSSSS.....",
+            "..MMMMMMMMMM....",
+            ".GMMWMMMMMMMG...",
+            "..MMMMMMMMMM....",
+            "...BBBBBBBB.....",
+            "...BB....BB.....",
+            "..MM......MM....",
+            "................",
+            "................",
+            "................",
+            "................",
+            "................"
+          ],
+          pal: { G: '#4a5568', S: '#f4a261', E: '#111111', W: '#ffffff', M: '#db2777', B: '#1e3a8a' }
+        },
+        boss_khau: { // Page 2 Vietnamese Girl in Nón Lá & Pink Áo Dài
+          grid: [
+            "......YY........",
+            "....YYYYYY......",
+            "..YYYYYYYYYY....",
+            "...HSSSSSSH.....",
+            "...HSEWSEWH.....",
+            "...PPPPPPPP.....",
+            "..SPPPPPPPPS....",
+            "...PPPPPPPP.....",
+            "...PPPPPPPP.....",
+            "...WW....WW.....",
+            "..KK......KK....",
+            "................",
+            "................",
+            "................",
+            "................",
+            "................"
+          ],
+          pal: { Y: '#e9c46a', H: '#3b2314', S: '#ffd6b3', E: '#111111', W: '#ffffff', P: '#f9a8d4', K: '#7c2d12' }
+        },
+        boss_brot: { // Page 4 German Sourdough Loaf
+          grid: [
+            "................",
+            "....OOOOOOOO....",
+            "..OOBBBBBBBBOO..",
+            ".OBBYYBBYYBBBBO.",
+            ".OBBBBBBBBBBBBO.",
+            ".OBBWBBBBWBBBBO.",
+            ".OBBEBBBBBEBBBO.",
+            ".OBBBBBMBBBBBBO.",
+            "..OOOOOOOOOOOO..",
+            "................",
+            "................",
+            "................",
+            "................",
+            "................",
+            "................",
+            "................"
+          ],
+          pal: { O: '#1a0f08', B: '#d98a3c', Y: '#ffd166', W: '#ffffff', E: '#111111', M: '#5c3821' }
+        },
+        boss_jamon: { // Page 5 Spanish Jamón Ham with Matador Cape
+          grid: [
+            "................",
+            "...OOOOOOOO.....",
+            "..OPPPPPPPPO....",
+            ".OPPWPPWPPPPO...",
+            ".OPPEPPEPPPPO...",
+            ".OPPPMPPPPPPO.WW",
+            "..OPPPPPPPPO.WW.",
+            "..RRRRRRRRRR....",
+            ".RRRRRRRRRRRR...",
+            "................",
+            "................",
+            "................",
+            "................",
+            "................",
+            "................",
+            "................"
+          ],
+          pal: { O: '#1a0f08', P: '#f48fb1', W: '#ffffff', E: '#111111', M: '#880e4f', R: '#d90429' }
+        }
+      };
+
+      const entry = bossSprites[bossId] || bossSprites.boss_burger;
+      drawPixelMatrix(ctx, entry.grid, entry.pal, s);
+    }
+
+    // Draw Page 1 UI Icons & Page 15 Creator Dog
+    function initAllPixelIcons() {
+      const drawIcon = (id, grid, pal) => {
+        const c = document.getElementById(id);
+        if (!c) return;
+        const ctx = c.getContext('2d');
+        ctx.clearRect(0, 0, c.width, c.height);
+        drawPixelMatrix(ctx, grid, pal, Math.floor(c.width / 16));
+      };
+
+      // House (P1)
+      const houseGrid = [
+        ".......RR.......",
+        "......RRRR......",
+        ".....RRRRRR.....",
+        "....RRRRRRRR....",
+        "...RRRRRRRRRR...",
+        "..RRRRRRRRRRRR..",
+        ".RRRRRRRRRRRRRR.",
+        "...WWWWWWWWWW...",
+        "...WBBWWWWDDW...",
+        "...WBBWWWWDDW...",
+        "...WWWWWWWDDW...",
+        "...WWWWWWWDDW...",
+        "..GGGGGGGGGGGG..",
+        "................",
+        "................",
+        "................"
+      ];
+      const housePal = { R: '#d9383a', W: '#f8f1dc', B: '#63b3ed', D: '#7c4d2b', G: '#48bb78' };
+      drawIcon('hub-icon-house', houseGrid, housePal);
+      drawIcon('home-header-canvas', houseGrid, housePal);
+
+      // Barn (P1)
+      drawIcon('hub-icon-barn', [
+        ".....OOOOOO.....",
+        "...OORRRRRROO...",
+        "..OORRRRRRRROO..",
+        ".OORRRWWWWRRROO.",
+        ".OORRRWWWWRRROO.",
+        ".OORRRRRRRRRROO.",
+        ".OORRWWWWWWRROO.",
+        ".OORRWWRRWWRROO.",
+        ".OORRWWWWWWRROO.",
+        ".GGGGGGGGGGGGGG.",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................"
+      ], { O: '#1a0f08', R: '#c53030', W: '#ffffff', G: '#48bb78' });
+
+      // Gym Dumbbell & Kettlebell (P1)
+      const gymGrid = [
+        "..........OO....",
+        ".........OOOO...",
+        "........OOSSOO..",
+        "..OO...OOSSSSOO.",
+        ".OSSO.OOSSSSOO..",
+        "OSSSSOOSSSSOO...",
+        ".OSSO.OOSSOO....",
+        "..OO...OO...OOOO",
+        "...........OSSSS",
+        "...........OSSSS",
+        "...........OOOOO",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................"
+      ];
+      const gymPal = { O: '#1e293b', S: '#94a3b8' };
+      drawIcon('hub-icon-gym', gymGrid, gymPal);
+      drawIcon('gym-header-canvas', gymGrid, gymPal);
+
+      // Airport Tower & Plane (P1)
+      const airGrid = [
+        "..OO............",
+        ".OBBO......WW...",
+        ".OBBO....WWWWWW.",
+        "..OO...WWWWWWWWW",
+        "..OO.....WWWW...",
+        "..OO..OOOOOOOOOO",
+        "..OO..OBBBBBBBBO",
+        "..OO..OOOOOOOOOO",
+        "..OO..OOOOOOOOOO",
+        "OOOOOOOOOOOOOOOO",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................"
+      ];
+      const airPal = { O: '#334155', B: '#7dd3fc', W: '#ffffff' };
+      drawIcon('hub-icon-airport', airGrid, airPal);
+      drawIcon('airport-header-canvas', airGrid, airPal);
+
+      // Museum Temple (P1)
+      const musGrid = [
+        ".......OO.......",
+        ".....OOOOOO.....",
+        "...OOOOOOOOOO...",
+        ".OOOOOOOOOOOOOO.",
+        "..WWWWWWWWWWWW..",
+        "..W.WW.WW.WW.W..",
+        "..W.WW.WW.WW.W..",
+        "..W.WW.WW.WW.W..",
+        "..WWWWWWWWWWWW..",
+        ".OOOOOOOOOOOOOO.",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................"
+      ];
+      const musPal = { O: '#4a4238', W: '#e2d9c8' };
+      drawIcon('hub-icon-museum', musGrid, musPal);
+      drawIcon('museum-header-canvas', musGrid, musPal);
+
+      // Library Bookshelf (P1)
+      const libGrid = [
+        ".BBBBBBBBBBBBBB.",
+        ".BRRGGYYBBPPGRB.",
+        ".BRRGGYYBBPPGRB.",
+        ".BBBBBBBBBBBBBB.",
+        ".BGGYYRRPPBBGGB.",
+        ".BGGYYRRPPBBGGB.",
+        ".BBBBBBBBBBBBBB.",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................"
+      ];
+      const libPal = { B: '#5c3821', R: '#e63946', G: '#2a9d8f', Y: '#e9c46a', P: '#8338ec' };
+      drawIcon('hub-icon-library', libGrid, libPal);
+      drawIcon('library-header-canvas', libGrid, libPal);
+
+      // Copy Shop Printer
+      const copyGrid = [
+        "....WWWWWWWW....",
+        "....WWWWWWWW....",
+        "..OOOOOOOOOOOO..",
+        ".OOOOOOOOOOOOOO.",
+        ".OOBBBBBBBBBBOO.",
+        ".OOOOOOOOOOOOOO.",
+        "...WWWWWWWWWW...",
+        "...WOOOOOOOOW...",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................"
+      ];
+      const copyPal = { W: '#ffffff', O: '#475569', B: '#38bdf8' };
+      drawIcon('hub-icon-copyshop', copyGrid, copyPal);
+      drawIcon('copyshop-header-canvas', copyGrid, copyPal);
+
+      // Gear & Speaker Icons (P1)
+      drawIcon('icon-gear-canvas', [
+        "......OOOO......",
+        "...OOOOOOOOOO...",
+        "..OOOO....OOOO..",
+        ".OOOO......OOOO.",
+        "OOOOO......OOOOO",
+        ".OOOO......OOOO.",
+        "..OOOO....OOOO..",
+        "...OOOOOOOOOO...",
+        "......OOOO......",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................"
+      ], { O: '#334155' });
+
+      drawIcon('icon-speaker-canvas', [
+        "......OO........",
+        "....OOOO..OO....",
+        "..OOOOOO...OO...",
+        "OOOOOOOO.O..OO..",
+        "OOOOOOOO.O..OO..",
+        "..OOOOOO...OO...",
+        "....OOOO..OO....",
+        "......OO........",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................"
+      ], { O: '#1e293b' });
+
+      // Page 15 Creator Dog (Glasses, White Ramen Tee, Red Shorts)
+      drawIcon('creator-dog-canvas', [
+        "....OOOOOOOO....",
+        "..OOBBBBBBBBOO..",
+        ".OBBBBBBBBBBBBO.",
+        ".OEEEOOBBEOOEEO.",
+        ".OEWEOOOOOEWEO..",
+        ".OEEEOOBBOEEEO..",
+        "..OBBBBOOBBBO...",
+        "...OBBMMMMBO....",
+        "..OWWWWWWWWWWO..",
+        ".OBWWWWYYWWWWBO.",
+        ".OBWWWWRRWWWWBO.",
+        "..OWWWWWWWWWWO..",
+        "...ORRRRRRRRO...",
+        "...ORRW..RRRO.OO",
+        "...OBBO..OBBO...",
+        "................"
+      ], { O: '#1a0f08', B: '#e09f3e', E: '#111111', W: '#ffffff', M: '#111111', Y: '#ffd166', R: '#d90429' });
+    }
+
+    /* ==========================================================================
+       5. 8-BIT WEB AUDIO SYNTHESIZER
+       ========================================================================== */
+    let audioCtx = null;
+    function playTone(freq, type = 'square', duration = 0.1) {
+      if (!state.soundOn || state.volume <= 0) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.1 * state.volume, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+    function sfxClick() { playTone(520, 'square', 0.06); }
+    function sfxCoin() { playTone(987, 'square', 0.07); setTimeout(() => playTone(1318, 'square', 0.14), 65); }
+    function sfxSuccess() { playTone(523, 'triangle', 0.08); setTimeout(() => playTone(659, 'triangle', 0.08), 75); setTimeout(() => playTone(784, 'triangle', 0.16), 150); }
+    function sfxHurt() { playTone(170, 'sawtooth', 0.18); }
+
+    /* ==========================================================================
+       6. ENTRANCE, HUD, & CHARACTER CUSTOMIZATION
+       ========================================================================== */
+    function initEntranceModal() {
+      const langGrid = document.getElementById('entrance-lang-grid');
+      langGrid.innerHTML = Object.values(LANGUAGES).map(l => `
+        <button onclick="selectEntranceLang('${l.code}')" id="ent-lang-${l.code}" class="ent-lang-btn pixel-btn text-xs py-2 ${l.code === state.lang ? 'ring-4 ring-[#1a0f08] bg-amber-300' : ''}">
+          ${l.flag} ${l.name}
+        </button>
+      `).join('');
+
+      renderProtagonistToCanvas(document.getElementById('preview-ent-boy'), 'human', 'boy', false);
+      renderProtagonistToCanvas(document.getElementById('preview-ent-girl'), 'human', 'girl', false);
+      renderProtagonistToCanvas(document.getElementById('preview-ent-shiba'), 'shiba', 'brown', false);
+      renderProtagonistToCanvas(document.getElementById('preview-ent-cat'), 'cat', 'brown', false);
+    }
+
+    function selectEntranceGoal(goal) {
+      sfxClick();
+      state.goal = goal;
+      document.querySelectorAll('.ent-goal-btn').forEach(b => b.classList.remove('ring-4', 'ring-[#1a0f08]'));
+      document.getElementById(`ent-goal-${goal}`).classList.add('ring-4', 'ring-[#1a0f08]');
+    }
+
+    function selectEntranceLang(lang) {
+      sfxClick();
+      state.lang = lang;
+      document.querySelectorAll('.ent-lang-btn').forEach(b => b.classList.remove('ring-4', 'ring-[#1a0f08]', 'bg-amber-300'));
+      document.getElementById(`ent-lang-${lang}`).classList.add('ring-4', 'ring-[#1a0f08]', 'bg-amber-300');
+    }
+
+    function selectEntranceChar(species, variant) {
+      sfxClick();
+      state.species = species;
+      state.variant = variant;
+      document.querySelectorAll('.ent-char-btn').forEach(b => b.classList.replace('border-amber-600', 'border-[#855434]'));
+      const mapId = species === 'human' ? `ent-char-${variant}` : `ent-char-${species}`;
+      document.getElementById(mapId).classList.replace('border-[#855434]', 'border-amber-600');
+    }
+
+    function confirmEntrance() {
+      sfxSuccess();
+      document.getElementById('entrance-modal').classList.add('hidden');
+      updateHUD();
+      showToast(`歡迎來到語言星露小鎮！已載入「${LANGUAGES[state.lang].name}」完整題庫！`);
+    }
+
+    function getCharacterDisplayMeta() {
+      const map = {
+        'human_boy': { title: '小男孩', attack: '丟字典', proj: '📕' },
+        'human_girl': { title: '小女孩', attack: '丟字典', proj: '📘' },
+        'cat_white': { title: '白貓', attack: '貓爪', proj: '🐾' },
+        'cat_brown': { title: '棕貓', attack: '貓爪', proj: '🐾' },
+        'cat_black': { title: '黑貓', attack: '貓爪', proj: '🐾' },
+        'shiba_white': { title: '白柴犬', attack: '搞破壞、大叫', proj: '📢' },
+        'shiba_brown': { title: '棕柴犬', attack: '搞破壞、大叫', proj: '📢' },
+        'shiba_black': { title: '黑柴犬', attack: '搞破壞、大叫', proj: '📢' },
+        'slime_green': { title: '淡綠史萊姆', attack: '咬', proj: '🦷' },
+        'slime_pink': { title: '粉紅史萊姆', attack: '咬', proj: '🦷' },
+        'slime_blue': { title: '淡藍史萊姆', attack: '咬', proj: '🦷' }
+      };
+      return map[`${state.species}_${state.variant}`] || map.human_boy;
+    }
+
+    function updateHUD() {
+      const meta = getCharacterDisplayMeta();
+      const langObj = LANGUAGES[state.lang];
+
+      renderProtagonistToCanvas(document.getElementById('hud-avatar-canvas'), state.species, state.variant, state.equipDogHat);
+      renderProtagonistToCanvas(document.getElementById('town-hero-canvas'), state.species, state.variant, state.equipDogHat);
+      renderProtagonistToCanvas(document.getElementById('dialog-portrait-canvas'), state.species, state.variant, state.equipDogHat);
+      renderProtagonistToCanvas(document.getElementById('gym-player-canvas'), state.species, state.variant, state.equipDogHat);
+      renderProtagonistToCanvas(document.getElementById('runner-player-canvas'), state.species, state.variant, state.equipDogHat);
+
+      document.getElementById('hud-char-name').textContent = `${meta.title} (${meta.attack})`;
+      document.getElementById('gym-player-label').textContent = meta.title;
+      document.getElementById('gym-player-skill-tag').textContent = `攻擊演出：${meta.attack}`;
+
+      document.getElementById('hud-level').textContent = state.level;
+      document.getElementById('hud-coins').textContent = state.coins;
+      document.getElementById('hud-login-days').textContent = state.loginDays;
+      document.getElementById('hud-lang-badge').textContent = `${langObj.flag} ${langObj.name}`;
+      document.getElementById('hud-goal-badge').textContent = state.goal === 'travel' ? '✈️ 日常旅遊' : '🎓 學業／檢定';
+
+      document.getElementById('set-goal-select').value = state.goal;
+      document.getElementById('set-lang-select').value = state.lang;
+
+      const eqBadge = document.getElementById('hud-equip-badge');
+      if (state.equipDogHat) eqBadge.classList.remove('hidden');
+      else eqBadge.classList.add('hidden');
+    }
+
+    function renderCharacterModal() {
+      const options = [
+        { sp: 'human', vr: 'boy', label: '👦 小男孩', atk: '丟字典' },
+        { sp: 'human', vr: 'girl', label: '👧 小女孩', atk: '丟字典' },
+        { sp: 'cat', vr: 'white', label: '🐱 白貓', atk: '貓爪' },
+        { sp: 'cat', vr: 'brown', label: '🐈 棕貓', atk: '貓爪' },
+        { sp: 'cat', vr: 'black', label: '🐈‍⬛ 黑貓', atk: '貓爪' },
+        { sp: 'shiba', vr: 'white', label: '🐶 白柴犬', atk: '搞破壞、大叫' },
+        { sp: 'shiba', vr: 'brown', label: '🐕 棕柴犬', atk: '搞破壞、大叫' },
+        { sp: 'shiba', vr: 'black', label: '🐕‍🦺 黑柴犬', atk: '搞破壞、大叫' },
+        { sp: 'slime', vr: 'green', label: '🟢 淡綠史萊姆', atk: '咬' },
+        { sp: 'slime', vr: 'pink', label: '🩷 粉紅史萊姆', atk: '咬' },
+        { sp: 'slime', vr: 'blue', label: '🩵 淡藍史萊姆', atk: '咬' }
+      ];
+
+      const grid = document.getElementById('character-selector-grid');
+      grid.innerHTML = options.map((opt, idx) => {
+        const active = state.species === opt.sp && state.variant === opt.vr;
+        return `
+          <button onclick="pickCharacterVariant('${opt.sp}', '${opt.vr}')" class="p-2.5 rounded border-4 ${active ? 'bg-amber-100 border-amber-600' : 'bg-[#fffdf5] border-[#855434]'} flex flex-col items-center cursor-pointer hover:brightness-105">
+            <canvas id="char-opt-c-${idx}" width="48" height="48" class="w-12 h-12 pixelated"></canvas>
+            <span class="text-xs font-bold mt-1">${opt.label}</span>
+            <span class="text-[10px] text-[#6e472b]">攻擊：${opt.atk}</span>
+          </button>
+        `;
+      }).join('');
+
+      options.forEach((opt, idx) => {
+        renderProtagonistToCanvas(document.getElementById(`char-opt-c-${idx}`), opt.sp, opt.vr, state.equipDogHat);
+      });
+
+      const hatBtn = document.getElementById('btn-toggle-doghat');
+      if (state.hasDogHat) {
+        hatBtn.textContent = state.equipDogHat ? '✅ 已穿戴眼鏡狗狗帽' : '👒 點擊穿戴眼鏡狗狗帽';
+        hatBtn.className = 'pixel-btn pixel-btn-green text-xs';
+      } else {
+        hatBtn.textContent = '🔒 首次查看作者名片解鎖';
+        hatBtn.className = 'pixel-btn text-xs opacity-70';
+      }
+    }
+
+    function pickCharacterVariant(sp, vr) {
+      sfxClick();
+      state.species = sp;
+      state.variant = vr;
+      updateHUD();
+      renderCharacterModal();
+      showToast(`已切換主角為：${getCharacterDisplayMeta().title}`);
+    }
+
+    function toggleDogHat() {
+      if (!state.hasDogHat) {
+        openModal('modal-creator');
+        return;
+      }
+      sfxClick();
+      state.equipDogHat = !state.equipDogHat;
+      updateHUD();
+      renderCharacterModal();
+    }
+
+    function addCoins(amount, reason = '') {
+      state.coins += amount;
+      state.exp += Math.abs(amount);
+      if (state.exp >= state.level * 100) {
+        state.level++;
+        showToast(`🎉 冒險等級提升至 LV.${state.level}！`);
+      }
+      if (amount > 0) sfxCoin();
+      updateHUD();
+      if (reason) showToast(`${reason} (+${amount} 金幣)`);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('pixel-toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    /* ==========================================================================
+       7. NAVIGATION & HERO WALKING
+       ========================================================================== */
+    const VIEWS = ['hub', 'home', 'gym', 'airport', 'museum', 'library', 'copyshop'];
+    let isWalking = false;
+
+    function walkAndEnter(view, xPct, yPct) {
+      if (isWalking) return;
+      sfxClick();
+      isWalking = true;
+      const actor = document.getElementById('town-hero-actor');
+      const canvas = document.getElementById('town-hero-canvas');
+      canvas.classList.remove('animate-idle');
+      canvas.classList.add('animate-walk');
+      actor.style.left = `${xPct}%`;
+      actor.style.top = `${yPct}%`;
+
+      setTimeout(() => {
+        canvas.classList.remove('animate-walk');
+        canvas.classList.add('animate-idle');
+        isWalking = false;
+        switchView(view);
+        actor.style.left = '50%';
+        actor.style.top = '53%';
+      }, 480);
+    }
+
+    function switchView(view) {
+      sfxClick();
+      if (view !== 'airport') stopRunnerLoop();
+      VIEWS.forEach(v => document.getElementById(`view-${v}`).classList.add('hidden'));
+      document.getElementById(`view-${view}`).classList.remove('hidden');
+
+      const backBtn = document.getElementById('btn-back-hub');
+      if (view === 'hub') backBtn.classList.add('hidden');
+      else backBtn.classList.remove('hidden');
+
+      if (view === 'home') renderFarmAndHome();
+      if (view === 'gym') initGymBattle();
+      if (view === 'museum') renderMuseumTab('pets');
+      if (view === 'library') renderLibrary(state.lang);
+    }
+
+    /* ==========================================================================
+       8. HOME, REGIONAL CROPS & ANIMAL EGG GACHA (Pages 7-10, 14)
+       ========================================================================== */
+    function renderFarmAndHome() {
+      const langObj = LANGUAGES[state.lang];
+      const crops = REGIONAL_CROPS[state.lang];
+      document.getElementById('farm-region-label').textContent = `${langObj.flag} ${langObj.region}`;
+
+      const wardrobe = ['預設冒險服'];
+      if (state.hasDogHat) wardrobe.push('👓 眼鏡狗狗帽子');
+      if (state.achievements.streak30) wardrobe.push('🍜 拉麵印花短袖');
+      document.getElementById('home-wardrobe-list').textContent = wardrobe.join('、');
+
+      const mutantNotice = document.getElementById('farm-mutant-notice');
+      if (state.mutantCropsActive) mutantNotice.classList.remove('hidden');
+      else mutantNotice.classList.add('hidden');
+
+      // Seed buttons for current language region
+      const seedBar = document.getElementById('farm-seed-buttons');
+      if (state.selectedSeedIdx >= crops.length) state.selectedSeedIdx = 0;
+      seedBar.innerHTML = crops.map((c, idx) => `
+        <button onclick="selectRegionalSeed(${idx})" class="pixel-btn text-xs ${idx === state.selectedSeedIdx ? 'ring-2 ring-white bg-amber-300' : ''}">
+          ${c.icon} ${c.name} (${c.cost}G → ${c.sell}G)
+        </button>
+      `).join('');
+
+      // Render 6 Plots
+      const grid = document.getElementById('farm-plots-grid');
+      grid.innerHTML = state.plots.map(plot => {
+        let icon = '🟫';
+        let label = '空農地 (點擊播種)';
+        let badge = `種下 ${crops[state.selectedSeedIdx].name}`;
+
+        if (plot.crop) {
+          if (plot.stage === 1) {
+            icon = '🌱';
+            label = `${plot.crop.name}・發芽期`;
+            badge = '💧 點擊澆水';
+          } else if (plot.stage === 2) {
+            icon = '🌿';
+            label = `${plot.crop.name}・茁壯期`;
+            badge = '💧 再澆水成熟';
+          } else {
+            icon = plot.mutant ? `🧬${plot.crop.icon}` : plot.crop.icon;
+            label = plot.mutant ? `畸形${plot.crop.name}・已成熟!` : `${plot.crop.name}・已成熟!`;
+            badge = `✨ 點擊收成 (+${plot.crop.sell}G)`;
+          }
+        }
+
+        return `
+          <div onclick="interactPlot(${plot.id})" class="bg-[#7c4d2b] border-4 border-[#3b2314] rounded-lg p-3 flex flex-col items-center justify-between text-center cursor-pointer hover:brightness-110">
+            <div class="text-4xl my-1.5 ${plot.stage === 3 ? 'animate-bounce' : ''}">${icon}</div>
+            <div class="text-xs font-bold text-amber-100">${label}</div>
+            <span class="mt-2 text-[11px] bg-[#3b2314] text-amber-300 px-2 py-0.5 rounded">${badge}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectRegionalSeed(idx) {
+      sfxClick();
+      state.selectedSeedIdx = idx;
+      renderFarmAndHome();
+    }
+
+    function interactPlot(plotId) {
+      const plot = state.plots.find(p => p.id === plotId);
+      const crops = REGIONAL_CROPS[state.lang];
+      const seed = crops[state.selectedSeedIdx];
+
+      if (!plot.crop) {
+        if (state.coins < seed.cost) {
+          sfxHurt();
+          showToast('金幣不足，無法購買種子！');
+          return;
+        }
+        state.coins -= seed.cost;
+        plot.crop = { ...seed };
+        plot.stage = 1;
+        plot.mutant = state.mutantCropsActive;
+        sfxClick();
+      } else if (plot.stage < 3) {
+        plot.stage++;
+        playTone(440, 'triangle', 0.1);
+      } else {
+        const reward = plot.mutant ? Math.round(plot.crop.sell * 1.3) : plot.crop.sell;
+        const name = plot.mutant ? `畸形${plot.crop.name}` : plot.crop.name;
+        plot.crop = null;
+        plot.stage = 0;
+        plot.mutant = false;
+        addCoins(reward, `收成 ${name}`);
+      }
+      updateHUD();
+      renderFarmAndHome();
+    }
+
+    function hatchAnimalEgg() {
+      if (state.coins < 50) {
+        sfxHurt();
+        showToast('金幣不足 50 G！去健身房格鬥或機場跑酷賺金幣吧！');
+        return;
+      }
+      state.coins -= 50;
+      updateHUD();
+
+      // Weighted Gacha Roll: 60% Rare, 25% Super Rare, 12% Legendary, 3% Secret 006
+      const roll = Math.random() * 100;
+      let poolRarity = 'rare';
+      if (roll >= 97) poolRarity = 'secret';
+      else if (roll >= 85) poolRarity = 'legend';
+      else if (roll >= 60) poolRarity = 'super';
+
+      const candidates = PET_CATALOG.filter(p => p.rarity === poolRarity);
+      const picked = candidates[Math.floor(Math.random() * candidates.length)];
+
+      const isNew = !state.unlockedPets.includes(picked.id);
+      if (isNew) state.unlockedPets.push(picked.id);
+
+      const badgeClass = {
+        rare: 'rarity-rare',
+        super: 'rarity-super',
+        legend: 'rarity-legend',
+        secret: 'rarity-secret'
+      }[picked.rarity];
+
+      const stage = document.getElementById('gacha-result-stage');
+      stage.innerHTML = `
+        <div class="${badgeClass} px-3 py-0.5 rounded text-xs font-bold mb-2 animate-bounce">
+          ${picked.rarity === 'legend' ? '👑 ' : '✨ '}${picked.rarityLabel}
+        </div>
+        <div class="text-5xl my-1">${picked.emoji}</div>
+        <div class="font-bold text-base text-[#1a0f08]">${picked.name} ${isNew ? '<span class="text-xs bg-red-600 text-white px-1.5 rounded">NEW!</span>' : ''}</div>
+        <p class="text-[11px] text-[#5c3821] mt-1">${picked.desc}</p>
+      `;
+
+      sfxSuccess();
+      showToast(`🥚 孵化出【${picked.rarityLabel}】${picked.name}！已登錄至博物館圖鑑！`);
+    }
+
+    /* ==========================================================================
+       9. GYM FIGHTING BATTLE (第一關：格鬥答題)
+       ========================================================================== */
+    let gymState = {
+      bossIdx: 0,
+      playerHp: 100,
+      bossHp: 100,
+      currentQ: null
+    };
+
+    function initGymBattle() {
+      gymState.bossIdx = 0;
+      gymState.playerHp = 100;
+      gymState.bossHp = 100;
+      updateGymUI();
+      nextGymQuestion();
+    }
+
+    function switchBossForCurrentLang() {
+      sfxClick();
+      const bosses = LANGUAGE_BOSSES[state.lang];
+      gymState.bossIdx = (gymState.bossIdx + 1) % bosses.length;
+      gymState.bossHp = 100;
+      updateGymUI();
+      showToast(`已切換對手為：${bosses[gymState.bossIdx].name}`);
+    }
+
+    function updateGymUI() {
+      const bosses = LANGUAGE_BOSSES[state.lang];
+      const boss = bosses[gymState.bossIdx % bosses.length];
+      document.getElementById('gym-boss-label').textContent = boss.name;
+      document.getElementById('gym-boss-skill-tag').textContent = `招式：${boss.move}`;
+      renderBossToCanvas(document.getElementById('gym-boss-canvas'), boss.id);
+
+      document.getElementById('gym-player-hp').textContent = gymState.playerHp;
+      document.getElementById('gym-boss-hp').textContent = gymState.bossHp;
+      document.getElementById('gym-player-hp-bar').style.width = `${gymState.playerHp}%`;
+      document.getElementById('gym-boss-hp-bar').style.width = `${gymState.bossHp}%`;
+    }
+
+    function nextGymQuestion() {
+      const bank = QUESTION_BANK[state.lang][state.goal];
+      const target = bank[Math.floor(Math.random() * bank.length)];
+      gymState.currentQ = target;
+
+      const langObj = LANGUAGES[state.lang];
+      document.getElementById('gym-q-meta').textContent = `${langObj.flag} ${langObj.name} ・ ${state.goal === 'travel' ? '✈️ 日常旅遊' : '🎓 學業／檢定'}`;
+      document.getElementById('gym-question-word').textContent = target.word;
+      document.getElementById('gym-question-phonetic').textContent = target.phonetic;
+
+      const distractors = bank.filter(q => q.meaning !== target.meaning).sort(() => Math.random() - 0.5).slice(0, 3);
+      const options = [target, ...distractors].sort(() => Math.random() - 0.5);
+
+      const grid = document.getElementById('gym-options-grid');
+      grid.innerHTML = options.map(opt => `
+        <button onclick="handleGymAnswer('${opt.meaning.replace(/'/g, "\\'")}')" class="pixel-btn text-sm md:text-base py-2.5">
+          ${opt.meaning}
+        </button>
+      `).join('');
+    }
+
+    function speakCurrentGymWord() {
+      if (!gymState.currentQ || !('speechSynthesis' in window)) return;
+      const utter = new SpeechSynthesisUtterance(gymState.currentQ.word);
+      utter.lang = LANGUAGES[state.lang].speechLang;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function handleGymAnswer(selectedMeaning) {
+      const target = gymState.currentQ;
+      const playerCanvas = document.getElementById('gym-player-canvas');
+      const bossCanvas = document.getElementById('gym-boss-canvas');
+      const projFx = document.getElementById('gym-projectile-fx');
+      const banner = document.getElementById('gym-battle-banner');
+      const meta = getCharacterDisplayMeta();
+      const boss = LANGUAGE_BOSSES[state.lang][gymState.bossIdx % LANGUAGE_BOSSES[state.lang].length];
+
+      if (selectedMeaning === target.meaning) {
+        // Player attacks Boss!
+        if (!state.learnedWords.includes(target.word)) {
+          state.learnedWords.push(target.word);
+        }
+        playerCanvas.classList.add('animate-lunge');
+        projFx.textContent = meta.proj;
+        projFx.className = 'text-3xl md:text-4xl h-10 flex items-center justify-center animate-proj-right';
+        bossCanvas.classList.add('animate-hit');
+        banner.textContent = `${meta.title}使出「${meta.attack}」！命中！`;
+
+        setTimeout(() => {
+          playerCanvas.classList.remove('animate-lunge');
+          bossCanvas.classList.remove('animate-hit');
+          projFx.textContent = '';
+          projFx.className = 'text-3xl md:text-4xl h-10 flex items-center justify-center';
+        }, 450);
+
+        gymState.bossHp = Math.max(0, gymState.bossHp - 35);
+        sfxSuccess();
+
+        if (gymState.bossHp === 0) {
+          addCoins(50, `擊敗 ${boss.name}！`);
+          gymState.bossHp = 100;
+          switchBossForCurrentLang();
+        } else {
+          addCoins(15, '答對單字發動攻擊');
+        }
+        updateGymUI();
+        nextGymQuestion();
+      } else {
+        // Boss counter-attacks Player!
+        bossCanvas.classList.add('animate-lunge');
+        projFx.textContent = boss.proj;
+        projFx.className = 'text-3xl md:text-4xl h-10 flex items-center justify-center animate-proj-left';
+        playerCanvas.classList.add('animate-hit');
+        banner.textContent = `${boss.name}使出「${boss.move}」！`;
+
+        setTimeout(() => {
+          bossCanvas.classList.remove('animate-lunge');
+          playerCanvas.classList.remove('animate-hit');
+          projFx.textContent = '';
+          projFx.className = 'text-3xl md:text-4xl h-10 flex items-center justify-center';
+        }, 450);
+
+        gymState.playerHp = Math.max(0, gymState.playerHp - 25);
+        sfxHurt();
+        showToast(`答錯了！正確答案是「${target.meaning}」`);
+        if (gymState.playerHp === 0) {
+          gymState.playerHp = 100;
+          showToast('體力歸零！已為你恢復體力再戰！');
+        }
+        updateGymUI();
+      }
+    }
+
+    /* ==========================================================================
+       10. AIRPORT 3-LANE RUNNER (第三關：機場跑酷取代音樂 Combo)
+       ========================================================================== */
+    let runnerState = {
+      running: false,
+      lane: 1,
+      score: 0,
+      lives: 3,
+      targetQ: null,
+      entities: [],
+      loopId: null,
+      tick: 0
+    };
+
+    function moveRunnerLane(delta) {
+      if (!runnerState.running) return;
+      runnerState.lane = Math.max(0, Math.min(2, runnerState.lane + delta));
+      document.getElementById('runner-player').style.left = ['16.6%', '50%', '83.3%'][runnerState.lane];
+      sfxClick();
+    }
+
+    document.addEventListener('keydown', e => {
+      if (!runnerState.running) return;
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') moveRunnerLane(-1);
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') moveRunnerLane(1);
+    });
+
+    function pickRunnerTarget() {
+      const bank = QUESTION_BANK[state.lang][state.goal];
+      runnerState.targetQ = bank[Math.floor(Math.random() * bank.length)];
+      document.getElementById('runner-target-meaning').textContent = runnerState.targetQ.meaning;
+    }
+
+    function startRunnerGame() {
+      sfxSuccess();
+      runnerState.running = true;
+      runnerState.lane = 1;
+      runnerState.score = 0;
+      runnerState.lives = 3;
+      runnerState.entities = [];
+      runnerState.tick = 0;
+
+      document.getElementById('runner-player').style.left = '50%';
+      document.getElementById('runner-overlay').classList.add('hidden');
+      document.getElementById('runner-score').textContent = '0';
+      document.getElementById('runner-lives').textContent = '❤️❤️❤️';
+      pickRunnerTarget();
+
+      stopRunnerLoop();
+      runnerState.loopId = setInterval(tickRunner, 60);
+    }
+
+    function stopRunnerLoop() {
+      if (runnerState.loopId) {
+        clearInterval(runnerState.loopId);
+        runnerState.loopId = null;
+      }
+      runnerState.running = false;
+    }
+
+    function stopRunnerAndReturn() {
+      stopRunnerLoop();
+      document.getElementById('runner-overlay').classList.remove('hidden');
+      switchView('hub');
+    }
+
+    function tickRunner() {
+      if (!runnerState.running) return;
+      runnerState.tick++;
+
+      if (runnerState.tick % 26 === 0) {
+        const bank = QUESTION_BANK[state.lang][state.goal];
+        const wrong = bank.find(w => w.word !== runnerState.targetQ.word) || bank[0];
+        const lanes = [0, 1, 2].sort(() => Math.random() - 0.5);
+
+        runnerState.entities.push({ lane: lanes[0], y: -10, type: 'target', label: runnerState.targetQ.word });
+        runnerState.entities.push({ lane: lanes[1], y: -10, type: 'hazard', label: '🧳 行李箱' });
+        if (Math.random() > 0.35) {
+          runnerState.entities.push({ lane: lanes[2], y: -10, type: 'wrong', label: wrong.word });
+        }
+      }
+
+      const container = document.getElementById('runner-entities');
+      container.innerHTML = '';
+      const percents = ['16.6%', '50%', '83.3%'];
+
+      for (let i = runnerState.entities.length - 1; i >= 0; i--) {
+        const ent = runnerState.entities[i];
+        ent.y += 3.2;
+
+        if (ent.y >= 74 && ent.y <= 90 && ent.lane === runnerState.lane) {
+          if (ent.type === 'target') {
+            runnerState.score += 25;
+            document.getElementById('runner-score').textContent = runnerState.score;
+            if (!state.learnedWords.includes(ent.label)) state.learnedWords.push(ent.label);
+            addCoins(25, `跑酷接住「${ent.label}」`);
+            pickRunnerTarget();
+          } else {
+            runnerState.lives--;
+            sfxHurt();
+            document.getElementById('runner-lives').textContent = '❤️'.repeat(Math.max(0, runnerState.lives));
+            if (runnerState.lives <= 0) {
+              stopRunnerLoop();
+              document.getElementById('runner-overlay-title').textContent = `航班起飛完成！本次得分：${runnerState.score}`;
+              document.getElementById('runner-overlay').classList.remove('hidden');
+              return;
+            }
+          }
+          runnerState.entities.splice(i, 1);
+          continue;
+        }
+
+        if (ent.y > 105) {
+          runnerState.entities.splice(i, 1);
+          continue;
+        }
+
+        const el = document.createElement('div');
+        el.style.left = percents[ent.lane];
+        el.style.top = `${ent.y}%`;
+        el.className = `absolute -translate-x-1/2 px-2 py-1 rounded border-2 font-bold text-xs whitespace-nowrap shadow ${
+          ent.type === 'hazard' ? 'bg-red-600 text-white border-white' : 'bg-amber-300 text-[#1a0f08] border-[#1a0f08]'
+        }`;
+        el.textContent = ent.label;
+        container.appendChild(el);
+      }
+    }
+
+    /* ==========================================================================
+       11. MUSEUM (博物館圖鑑) & LIBRARY (圖書館已學單字)
+       ========================================================================== */
+    function renderMuseumTab(tab) {
+      sfxClick();
+      const grid = document.getElementById('museum-content-grid');
+
+      if (tab === 'pets') {
+        grid.innerHTML = PET_CATALOG.map(pet => {
+          const unlocked = state.unlockedPets.includes(pet.id);
+          const badgeClass = { rare: 'rarity-rare', super: 'rarity-super', legend: 'rarity-legend', secret: 'rarity-secret' }[pet.rarity];
+          return `
+            <div class="p-3 rounded-lg border-4 ${unlocked ? 'bg-[#fffdf5] border-[#5c3821]' : 'bg-stone-200 border-stone-400 opacity-75'} flex flex-col items-center text-center">
+              <span class="${badgeClass} text-[11px] font-bold px-2.5 py-0.5 rounded mb-2">${pet.rarityLabel}</span>
+              <div class="text-4xl my-1">${unlocked ? pet.emoji : (pet.id === 'pet_006' ? '❓006' : '🔒')}</div>
+              <h4 class="font-bold text-sm text-[#1a0f08]">${unlocked ? pet.name : (pet.id === 'pet_006' ? '隱藏編號 006' : '尚未孵化')}</h4>
+              <p class="text-[11px] text-[#6e472b] mt-1">${unlocked ? pet.desc : '前往「家 → 農場」孵化動物蛋解鎖！'}</p>
+            </div>
+          `;
+        }).join('');
+      } else if (tab === 'bosses') {
+        const allBosses = [];
+        Object.entries(LANGUAGE_BOSSES).forEach(([langCode, list]) => {
+          list.forEach(b => allBosses.push({ ...b, lang: LANGUAGES[langCode] }));
+        });
+        grid.innerHTML = allBosses.map((b, idx) => `
+          <div class="bg-[#fffdf5] border-4 border-[#5c3821] p-3 rounded-lg flex flex-col items-center text-center">
+            <span class="bg-red-700 text-white text-[11px] font-bold px-2 py-0.5 rounded mb-1">${b.lang.flag} ${b.lang.name} Boss</span>
+            <canvas id="mus-boss-c-${idx}" width="64" height="64" class="w-16 h-16 pixelated my-1"></canvas>
+            <h4 class="font-bold text-base text-[#1a0f08]">${b.name}</h4>
+            <div class="text-xs font-bold text-amber-800 mt-0.5">招式：${b.move} ${b.proj}</div>
+            <p class="text-[11px] text-[#6e472b] mt-1">${b.desc}</p>
+          </div>
+        `).join('');
+        allBosses.forEach((b, idx) => renderBossToCanvas(document.getElementById(`mus-boss-c-${idx}`), b.id));
+      } else if (tab === 'crops') {
+        const allCrops = [];
+        Object.entries(REGIONAL_CROPS).forEach(([langCode, list]) => {
+          list.forEach(c => allCrops.push({ ...c, lang: LANGUAGES[langCode] }));
+        });
+        grid.innerHTML = allCrops.map(c => `
+          <div class="bg-[#fffdf5] border-4 border-[#5c3821] p-3 rounded-lg flex flex-col items-center text-center">
+            <span class="bg-emerald-700 text-white text-[11px] font-bold px-2 py-0.5 rounded mb-1">${c.lang.flag} ${c.lang.region}</span>
+            <div class="text-4xl my-1">${c.icon}</div>
+            <h4 class="font-bold text-sm text-[#1a0f08]">${c.name}</h4>
+            <p class="text-[11px] text-[#6e472b] mt-1">種子 ${c.cost}G ・ 收成 ${c.sell}G</p>
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderLibrary(langCode = state.lang) {
+      const tabs = document.getElementById('library-lang-tabs');
+      tabs.innerHTML = Object.values(LANGUAGES).map(l => `
+        <button onclick="renderLibrary('${l.code}')" class="pixel-btn text-xs ${l.code === langCode ? 'bg-amber-300 ring-2 ring-white' : ''}">
+          ${l.flag} ${l.name}
+        </button>
+      `).join('');
+
+      document.getElementById('library-learned-count').textContent = state.learnedWords.length;
+
+      const travelWords = QUESTION_BANK[langCode].travel.map(w => ({ ...w, track: '✈️ 日常旅遊' }));
+      const examWords = QUESTION_BANK[langCode].exam.map(w => ({ ...w, track: '🎓 學業／檢定' }));
+      const combined = [...travelWords, ...examWords];
+
+      const grid = document.getElementById('library-words-grid');
+      grid.innerHTML = combined.map(w => {
+        const learned = state.learnedWords.includes(w.word);
+        return `
+          <div class="p-3 rounded-lg border-4 ${learned ? 'bg-emerald-50 border-emerald-600' : 'bg-[#fffdf5] border-[#855434]'}">
+            <div class="flex items-center justify-between text-[11px] mb-1">
+              <span class="font-bold text-indigo-900">${w.track}</span>
+              ${learned ? '<span class="bg-emerald-600 text-white px-1.5 rounded font-bold">✅ 已學會</span>' : '<span class="text-stone-400">未練習</span>'}
+            </div>
+            <div class="text-base font-bold text-[#1a0f08]">${w.word}</div>
+            <div class="text-[11px] text-slate-500">${w.phonetic}</div>
+            <div class="text-xs font-bold text-[#5c3821] mt-1">中文：${w.meaning}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* ==========================================================================
+       12. SETTINGS, CREATOR CARD (P15) & LOGIN ACHIEVEMENTS
+       ========================================================================== */
+    function openModal(id) {
+      sfxClick();
+      if (id === 'modal-character') renderCharacterModal();
+      if (id === 'modal-settings') renderAchievementsList();
+      if (id === 'modal-creator') {
+        if (!state.achievements.creatorCard) {
+          state.achievements.creatorCard = true;
+          state.hasDogHat = true;
+          state.equipDogHat = true;
+          addCoins(20, '🎉 解鎖成就「很高興認識你」！獲得眼鏡狗狗帽子');
+        }
+      }
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      sfxClick();
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function toggleSound() {
+      state.soundOn = !state.soundOn;
+      document.getElementById('volume-text').textContent = state.soundOn ? `${Math.round(state.volume * 100)}% (開啟)` : '靜音';
+      if (state.soundOn) sfxClick();
+    }
+
+    function changeVolume(val) {
+      state.volume = val / 100;
+      state.soundOn = state.volume > 0;
+      document.getElementById('volume-text').textContent = state.soundOn ? `${val}% (開啟)` : '靜音';
+    }
+
+    function setLearningGoal(goal) {
+      state.goal = goal;
+      updateHUD();
+      showToast(`已切換學習導向為：${goal === 'travel' ? '✈️ 日常旅遊' : '🎓 學業／檢定'}`);
+    }
+
+    function setLearningLang(lang) {
+      state.lang = lang;
+      updateHUD();
+      showToast(`已切換學習語言為：${LANGUAGES[lang].flag} ${LANGUAGES[lang].name}`);
+    }
+
+    function triggerLoginEvent(type) {
+      const statusPill = document.getElementById('hub-status-pill');
+      const dialogText = document.getElementById('dialog-text');
+      const creatorTear = document.getElementById('creator-tear-badge');
+      const creatorQuote = document.getElementById('creator-dynamic-quote');
+
+      if (type === 'daily') {
+        state.loginDays++;
+        state.achievements.dailyLogin = true;
+        creatorTear.classList.add('hidden');
+        statusPill.textContent = '狀態：每日簽到元氣滿滿';
+        statusPill.className = 'bg-emerald-600 text-white px-2 py-0.5 rounded text-[11px]';
+        addCoins(10, '☀️ 每日首次登入獎勵');
+      } else if (type === 'intermittent') {
+        state.achievements.intermittent14 = true;
+        state.mutantCropsActive = true;
+        statusPill.textContent = '狀態：斷斷續續登入 (畸形作物變異!)';
+        statusPill.className = 'bg-purple-700 text-white px-2 py-0.5 rounded text-[11px]';
+        addCoins(15, '🧩 解鎖「斷斷續續登入成就」（冷卻14天，田裡將長出畸形作物！）');
+      } else if (type === 'absent15') {
+        state.achievements.absent15 = true;
+        creatorTear.classList.remove('hidden');
+        statusPill.textContent = '狀態：15天未登入「我被忘記了」';
+        statusPill.className = 'bg-amber-600 text-white px-2 py-0.5 rounded text-[11px]';
+        dialogText.textContent = '「我被忘記了」……整整 15 天沒來小鎮，眼鏡拉麵狗製作人正在角落畫圈圈想念你！';
+        creatorQuote.textContent = '「嗚嗚……15 天沒見，『我被忘記了』，快去健身房或農場陪我玩吧！」';
+        showToast('🍂 觸發 15 天未登入成就：「我被忘記了」');
+      } else if (type === 'absent30') {
+        state.achievements.absent30 = true;
+        creatorTear.classList.remove('hidden');
+        statusPill.textContent = '狀態：30天未登入「春蠶到死絲方盡，蠟炬成灰淚始乾」';
+        statusPill.className = 'bg-red-700 text-white px-2 py-0.5 rounded text-[11px]';
+        dialogText.textContent = '「春蠶到死絲方盡，蠟炬成灰淚始乾」……整整 30 天未登入，全鎮居民都淚眼汪汪地盼你歸來！';
+        creatorQuote.textContent = '「春蠶到死絲方盡，蠟炬成灰淚始乾……你終於回來了！」';
+        showToast('🕯️ 觸發 30 天未登入成就：「春蠶到死絲方盡，蠟炬成灰淚始乾」');
+      } else if (type === 'streak30') {
+        state.loginDays = 30;
+        state.achievements.streak30 = true;
+        creatorTear.classList.add('hidden');
+        statusPill.textContent = '狀態：連續登入 30 天傳奇勇者！';
+        statusPill.className = 'bg-sky-600 text-white px-2 py-0.5 rounded text-[11px]';
+        addCoins(100, '🍜 連續登入 30 天！獲得「拉麵印花短袖」＋稀有種子！');
+      }
+      updateHUD();
+      renderAchievementsList();
+    }
+
+    function renderAchievementsList() {
+      const list = [
+        { title: '每日首次登入', reward: '10 金幣', done: state.achievements.dailyLogin },
+        { title: '斷斷續續登入成就 (14天內5-9天分3段)', reward: '首次給獎＋長出畸形作物', done: state.achievements.intermittent14 },
+        { title: '15 天未登入狀態', reward: '成就「我被忘記了」', done: state.achievements.absent15 },
+        { title: '30 天未登入狀態', reward: '「春蠶到死絲方盡，蠟炬成灰淚始乾」', done: state.achievements.absent30 },
+        { title: '連續登入 30 天', reward: '拉麵印花短袖、稀有種子', done: state.achievements.streak30 },
+        { title: '首次查看作者名片', reward: '「很高興認識你」、眼鏡狗狗帽子＋20金幣', done: state.achievements.creatorCard }
+      ];
+
+      document.getElementById('achievements-status-list').innerHTML = list.map(a => `
+        <div class="bg-[#fffdf5] border-2 border-[#5c3821] p-2 rounded text-xs">
+          <div class="font-bold text-[#1a0f08]">${a.done ? '🏆' : '⬜'} ${a.title}</div>
+          <div class="text-[11px] text-[#6e472b] mt-0.5">獎勵：${a.reward}</div>
+        </div>
+      `).join('');
+    }
+
+    /* ==========================================================================
+       13. INITIALIZE ON WINDOW LOAD
+       ========================================================================== */
+    window.onload = function () {
+      initAllPixelIcons();
+      initEntranceModal();
+      updateHUD();
+    };
+  </script>
+</body>
+</html>
